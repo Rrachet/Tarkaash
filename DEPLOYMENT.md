@@ -4,12 +4,16 @@
 
 | Piece | Where |
 | --- | --- |
-| Website | https://www.tarkkash.com (GoDaddy domain; `tarkkash.com` and `tarkaash.vercel.app` redirect here. Vercel project `tarkaash`, team "Amar's projects") |
-| Functions region | `bom1` Mumbai, next to the database |
+| Website | https://www.tarkkash.com, hosted on **Netlify** (free plan), site `tarkkash` (`tarkkash.netlify.app`). GoDaddy DNS: `www` CNAME `tarkkash.netlify.app`, `@` A `75.2.60.5` |
 | Database / Auth / Storage | Supabase project `tarkaash` (`mimlefjoxiagejvyopfd`, ap-south-1 Mumbai) |
-| Source | GitHub `Rrachet/Tarkkash`, branch `main` (Vercel production branch) |
+| Source | GitHub `Rrachet/Tarkaash`, branch `main` |
+| Previous host | Vercel project `tarkaash` (team "Amar's projects"), paused when that free account went over its limits. Not used any more. |
 
-Every push to the production branch builds and deploys automatically. GitHub Actions runs lint, typecheck, unit tests and build on each push.
+**Deploys:** `.github/workflows/deploy.yml` builds and deploys to Netlify on every push to `main` (other branches, including Dependabot, never deploy). It needs one repository secret, `NETLIFY_AUTH_TOKEN` (a Netlify personal access token); until it is set the workflow skips. Manual deploy from a checkout: `npx netlify-cli deploy --prod` with `NETLIFY_AUTH_TOKEN` set.
+
+Site environment variables (Netlify → Site configuration → Environment variables): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL=https://www.tarkkash.com`.
+
+GitHub Actions runs lint, typecheck, unit tests and build on each push.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 
