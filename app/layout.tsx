@@ -59,8 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <ToastProvider>{children}</ToastProvider>
-        <Analytics />
-        <SpeedInsights />
+        {process.env.VERCEL && <><Analytics /><SpeedInsights /></>}
       </body>
     </html>
   );

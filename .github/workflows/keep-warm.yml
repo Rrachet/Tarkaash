@@ -1,0 +1,18 @@
+name: Keep site awake
+
+# Render's free plan sleeps after 15 minutes without traffic. A light ping every 10 minutes keeps
+# www.tarkkash.com responsive (one always-on service fits the free 750 hours a month).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping health endpoint
+        run: curl -fsS --max-time 90 --retry 2 https://www.tarkkash.com/api/health || curl -fsS --max-time 90 https://tarkkash.onrender.com/api/health
