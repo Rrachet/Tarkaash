@@ -1,4 +1,4 @@
-name: Deploy to Render
+name: Deploy to Netlify
 
 # Production deploys run only for the main branch. Dependabot and other branches never deploy.
 on:
@@ -6,16 +6,33 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
+
+concurrency:
+  group: netlify-production
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: aa3fc2e9-f507-440d-865d-fb908b59d7d1
     steps:
-      - name: Trigger Render deploy
-        env:
-          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
-        run: |
-          if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK secret is not set; skipping."; exit 0; fi
-          curl -fsS -X POST "$HOOK" > /dev/null && echo "Deploy triggered."
+      - name: Skip when the Netlify token is not set
+        if: ${{ env.NETLIFY_AUTH_TOKEN == '' }}
+        run: echo "Add the NETLIFY_AUTH_TOKEN repository secret to enable automatic deploys."
+      - uses: actions/checkout@v7
+        if: ${{ env.NETLIFY_AUTH_TOKEN != '' }}
+      - uses: actions/setup-node@v7
+        if: ${{ env.NETLIFY_AUTH_TOKEN != '' }}
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: ${{ env.NETLIFY_AUTH_TOKEN != '' }}
+        run: npm ci
+      - name: Build and deploy
+        if: ${{ env.NETLIFY_AUTH_TOKEN != '' }}
+        run: npx -y netlify-cli@27.22.0 deploy --build --prod --message "main ${GITHUB_SHA::7}"
