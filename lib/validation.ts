@@ -66,18 +66,23 @@ export const ticketSchema = z
   .refine((v) => v.email || v.phone, { message: "Please add an email or phone number.", path: ["email"] });
 export type TicketInput = z.input<typeof ticketSchema>;
 
+export const HELP_OPTIONS = ["visibility", "enquiries", "promotions", "online_profile", "other"] as const;
+
+/** Vendor registration: the fields of the "Quick Vendor Interest Form", required after vendor sign-in. */
 export const vendorApplicationSchema = z.object({
-  businessName: z.string().trim().min(3, "Please enter your business name.").max(120),
-  categoryId: uuid,
-  locality: z.string().trim().min(2, "Please enter your locality.").max(80),
-  city: z.string().trim().max(60).default("Hyderabad"),
-  tagline: optionalText(120),
-  description: optionalText(2000),
-  serviceArea: optionalText(300),
-  fullName: optionalText(120),
-  phone: z.string().trim().min(1, "Please add a phone number for WhatsApp updates.").transform(cleanPhone)
+  businessName: z.string().trim().min(2, "Please enter your business or brand name.").max(120),
+  fullName: z.string().trim().min(2, "Please enter your name.").max(120),
+  phone: z.string().trim().min(1, "Please add a phone / WhatsApp number.").transform(cleanPhone)
     .refine((v) => phoneRe.test(v), "Please enter a valid 10-digit phone number."),
+  categoryId: uuid,
+  city: z.string().trim().min(2, "Please enter your city.").max(60).default("Hyderabad"),
+  locality: z.string().trim().min(2, "Please enter your locality.").max(80),
   address: z.string().trim().min(8, "Please enter your business address.").max(300),
+  helpWith: z.array(z.enum(HELP_OPTIONS)).max(5).default([]),
+  helpOther: optionalText(120),
+  notes: optionalText(2000),
+  website: optionalText(200),
+  consent: z.literal(true, "Please confirm you have read the registration terms."),
 });
 export type VendorApplicationInput = z.input<typeof vendorApplicationSchema>;
 

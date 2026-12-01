@@ -3,10 +3,8 @@ import { pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import { Users, TrendingUp, ShieldCheck, LayoutDashboard, CheckCircle2, Clock } from "lucide-react";
 import { getViewer } from "@/lib/auth";
-import { getCategories } from "@/lib/data/public";
 import { createClient } from "@/lib/supabase/server";
 import { ButtonLink } from "@/components/ui/button";
-import { VendorApplicationForm } from "@/components/forms/vendor-application-form";
 import { GoogleButton } from "@/components/auth/google-button";
 import { HOME_IMAGES } from "@/lib/content/site";
 import { sizedImage } from "@/lib/format";
@@ -18,14 +16,8 @@ export const metadata: Metadata = pageMeta({
   keywords: ["list your business online Hyderabad", "get orders for home bakers", "grow home business India", "register home business online"],
 });
 
-export default async function ListYourServicePage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
-  const [viewer, categories, sp] = await Promise.all([getViewer(), getCategories(), searchParams]);
-  let phone: string | null = null;
-  if (viewer && !viewer.vendorIds.length) {
-    const supabase = await createClient();
-    const { data } = await supabase.from("profiles").select("phone").eq("id", viewer.id).maybeSingle();
-    phone = data?.phone ?? null;
-  }
+export default async function ListYourServicePage() {
+  const viewer = await getViewer();
   let existing: { name: string; status: string } | null = null;
   if (viewer?.vendorIds.length) {
     const supabase = await createClient();
@@ -71,27 +63,24 @@ export default async function ListYourServicePage({ searchParams }: { searchPara
             <div className="text-center">
               {existing.status === "active" ? <CheckCircle2 className="mx-auto size-12 text-success" /> : <Clock className="mx-auto size-12 text-gold-600" />}
               <h2 className="mt-4 text-2xl font-semibold">{existing.name}</h2>
-              <p className="mt-2 text-slate">{existing.status === "active" ? "Your listing is live." : "Your application is with the Tarkkash team. We'll be in touch soon."}</p>
-              <ButtonLink href="/vendor" className="mt-6">Open vendor portal</ButtonLink>
+              <p className="mt-2 text-slate">{existing.status === "active" ? "Your listing is live." : "Your registration is with the Tarkkash team for approval (within 2 hours)."}</p>
+              <ButtonLink href={existing.status === "active" ? "/vendor" : "/vendor/register"} className="mt-6">{existing.status === "active" ? "Open vendor portal" : "See registration status"}</ButtonLink>
             </div>
           ) : viewer ? (
-            <>
-              {sp.welcome === "google" && (
-                <p className="mb-4 rounded-xl bg-mint px-4 py-3 text-sm text-ink" role="status">Signed in with Google as <strong>{viewer.email}</strong>. Add your phone and business address to finish.</p>
-              )}
-              <h2 className="text-2xl font-semibold">Complete your vendor profile</h2>
-              <p className="mt-1 text-sm text-slate">Takes about 2 minutes. You can add services and photos after approval.</p>
-              <VendorApplicationForm categories={categories.map((c) => ({ id: c.id, name: c.name }))} defaults={{ fullName: viewer.name, email: viewer.email, phone }} />
-            </>
+            <div className="text-center">
+              <h2 className="text-2xl font-semibold">Quick vendor registration</h2>
+              <p className="mt-2 text-slate">A 2-minute form. The Tarkkash team verifies every vendor and approves registrations within 2 hours.</p>
+              <ButtonLink href="/vendor/register" variant="gold" size="lg" className="mt-6">Start registration</ButtonLink>
+            </div>
           ) : (
             <div className="text-center">
-              <h2 className="text-2xl font-semibold">Start your application</h2>
+              <h2 className="text-2xl font-semibold">Register as a vendor</h2>
               <p className="mt-2 text-slate">Sign in first so you can track your application and manage your listing.</p>
-              <GoogleButton className="mx-auto mt-6 max-w-sm" />
+              <GoogleButton className="mx-auto mt-6 max-w-sm" intent="vendor" next="/vendor/register" />
               <p className="my-4 text-xs font-medium uppercase tracking-widest text-slate">or use email</p>
               <div className="flex flex-wrap justify-center gap-3">
-                <ButtonLink href="/signup?next=/list-your-service" variant="gold" size="lg">Create account</ButtonLink>
-                <ButtonLink href="/login?next=/list-your-service" variant="outline" size="lg">I already have one</ButtonLink>
+                <ButtonLink href="/signup?next=/vendor/register" variant="gold" size="lg">Create account</ButtonLink>
+                <ButtonLink href="/login?next=/vendor/register" variant="outline" size="lg">I already have one</ButtonLink>
               </div>
             </div>
           )}

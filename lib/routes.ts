@@ -3,6 +3,7 @@ export type AppRole = "customer" | "vendor" | "admin" | "finance";
 /** Which roles may open a path. `null` = public, `"any"` = any signed-in user. */
 export function requiredRoleFor(path: string): AppRole[] | "any" | null {
   if (path === "/admin" || path.startsWith("/admin/")) return ["admin", "finance"];
+  if (path === "/vendor/register") return "any";
   if (path === "/vendor" || path.startsWith("/vendor/")) return ["vendor", "admin"];
   if (path === "/account" || path.startsWith("/account/")) return "any";
   if (path.startsWith("/list-your-service/apply")) return "any";

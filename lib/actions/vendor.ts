@@ -151,21 +151,24 @@ export async function postVendorUpdate(vendorId: string, title: string, body?: s
 }
 
 /** "List your service" application from a signed-in user. */
-export async function applyAsVendor(input: VendorApplicationInput): Promise<ActionResult<{ vendorId: string; refCode: string }>> {
+export async function applyAsVendor(input: Omit<VendorApplicationInput, "consent"> & { consent: boolean }): Promise<ActionResult<{ vendorId: string; refCode: string; dueAt: string }>> {
   const parsed = vendorApplicationSchema.safeParse(input);
   if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error));
   const v = parsed.data;
+  const notes = [v.helpWith.includes("other") && v.helpOther ? `Other help needed: ${v.helpOther}` : null, v.notes ?? null]
+    .filter(Boolean).join("\n\n") || null;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_vendor_application", {
     p: {
-      business_name: v.businessName, category_id: v.categoryId, locality: v.locality, city: v.city,
-      tagline: v.tagline ?? null, description: v.description ?? null, service_area: v.serviceArea ?? null, phone: v.phone ?? null,
-      address: v.address, full_name: v.fullName ?? null,
+      business_name: v.businessName, full_name: v.fullName, phone: v.phone, category_id: v.categoryId,
+      city: v.city, locality: v.locality, address: v.address, help_with: v.helpWith, notes,
+      website: v.website ?? null, consent: v.consent,
     },
   });
   if (error) return fail(friendlyError(error));
-  const r = data as { vendor_id: string; ref_code: string };
-  return { ok: true, data: { vendorId: r.vendor_id, refCode: r.ref_code } };
+  const r = data as { vendor_id: string; ref_code: string; approval_due_at: string };
+  revalidatePath("/vendor/register");
+  return { ok: true, data: { vendorId: r.vendor_id, refCode: r.ref_code, dueAt: r.approval_due_at } };
 }
 
 export async function markNotificationsRead(ids?: string[]): Promise<ActionResult> {

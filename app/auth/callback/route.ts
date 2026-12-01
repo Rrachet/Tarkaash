@@ -27,8 +27,7 @@ export async function GET(request: NextRequest) {
     const { data: profile } = user ? await supabase.from("profiles").select("role").eq("id", user.id).single() : { data: null };
     const role = (profile?.role ?? "customer") as AppRole;
     const { count } = user ? await supabase.from("vendor_members").select("vendor_id", { count: "exact", head: true }).eq("user_id", user.id) : { count: 0 };
-    if (role === "customer" && count) target = "/list-your-service"; // application waiting for approval
-    else if (intent === "vendor" && role === "customer") target = "/list-your-service?welcome=google#apply";
+    if (role === "customer" && (count || intent === "vendor")) target = "/vendor/register"; // register, or see approval status
     else target = homeFor(role);
   }
   return NextResponse.redirect(new URL(target, url.origin));

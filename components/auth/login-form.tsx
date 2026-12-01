@@ -12,7 +12,8 @@ import { GoogleButton } from "@/components/auth/google-button";
 
 const iconInput = "pl-11";
 
-export function LoginForm({ next, linkError, notice }: { next?: string; linkError?: boolean; notice?: string }) {
+export function LoginForm({ next, linkError, notice, initialAs = "vendor" }: { next?: string; linkError?: boolean; notice?: string; initialAs?: "vendor" | "customer" }) {
+  const [as, setAs] = useState<"vendor" | "customer">(initialAs);
   const [mode, setMode] = useState<"password" | "code">("password");
   const [codeSent, setCodeSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -28,7 +29,7 @@ export function LoginForm({ next, linkError, notice }: { next?: string; linkErro
   const submitPassword = () => {
     setError(null); setFieldErrors({});
     start(async () => {
-      const r = await signIn({ email, password, next });
+      const r = await signIn({ email, password, next, intent: as });
       if (r.ok) go(r.data.redirectTo);
       else { setError(r.error); setFieldErrors(r.fieldErrors ?? {}); }
     });
@@ -45,7 +46,7 @@ export function LoginForm({ next, linkError, notice }: { next?: string; linkErro
   const verify = (code: string) => {
     setError(null);
     start(async () => {
-      const r = await verifySignInCode({ email, code, next });
+      const r = await verifySignInCode({ email, code, next, intent: as });
       if (r.ok) go(r.data.redirectTo); else { setError(r.error); setFieldErrors(r.fieldErrors ?? {}); }
     });
   };
@@ -64,10 +65,22 @@ export function LoginForm({ next, linkError, notice }: { next?: string; linkErro
 
   return (
     <div>
+      <div role="tablist" aria-label="Sign in as" className="mx-auto mb-6 grid max-w-xs grid-cols-2 rounded-full bg-cream-200 p-1 text-sm font-semibold">
+        {(["vendor", "customer"] as const).map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={as === k} onClick={() => { setAs(k); setError(null); }}
+            className={cn("h-10 rounded-full transition", as === k ? "bg-white text-teal shadow-sm" : "text-slate hover:text-teal")}>
+            {k === "vendor" ? "Vendor" : "Customer"}
+          </button>
+        ))}
+      </div>
       <div className="text-center">
-        <h1 className="font-display text-4xl font-semibold text-teal-deep sm:text-[2.6rem]">Vendor Login</h1>
-        <p className="mx-auto mt-2 max-w-sm text-slate">Sign in to manage your services, orders, customers and business growth on Tarkkash.</p>
-        <p className="mt-1 text-xs text-slate/80">Customers and the Tarkkash team sign in here too.</p>
+        <h1 className="font-display text-4xl font-semibold text-teal-deep sm:text-[2.6rem]">{as === "vendor" ? "Vendor Login" : "Customer Login"}</h1>
+        <p className="mx-auto mt-2 max-w-sm text-slate">
+          {as === "vendor"
+            ? "Sign in to manage your services, orders, customers and business growth on Tarkkash. New vendors complete a short registration after signing in."
+            : "Sign in to track your enquiries, saved providers and updates."}
+        </p>
+        {as === "vendor" && <p className="mt-1 text-xs text-slate/80">The Tarkkash team signs in here too.</p>}
       </div>
 
       <div className="mt-7 space-y-4">
@@ -114,7 +127,7 @@ export function LoginForm({ next, linkError, notice }: { next?: string; linkErro
         <div className="flex items-center gap-4 py-1 text-xs font-medium uppercase tracking-widest text-slate" aria-hidden>
           <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
         </div>
-        <GoogleButton />
+        <GoogleButton intent={as} next={next} />
         <button type="button" onClick={() => switchMode(mode === "password" ? "code" : "password")}
           className="flex w-full items-center justify-center gap-2 text-sm font-semibold text-teal hover:underline">
           {mode === "password" ? <><Mail className="size-4" /> Email me a one-time code instead</> : <><Lock className="size-4" /> Log in with password instead</>}
@@ -123,7 +136,7 @@ export function LoginForm({ next, linkError, notice }: { next?: string; linkErro
 
       <div className="mt-8 text-center">
         <p className="text-sm text-ink">Don&apos;t have a vendor account yet?</p>
-        <Link href="/list-your-service" className="mt-3 inline-flex h-12 items-center gap-2 rounded-xl bg-gold-pale px-8 text-sm font-semibold text-teal-deep transition hover:bg-gold hover:text-teal-deep">
+        <Link href="/signup?next=/vendor/register" className="mt-3 inline-flex h-12 items-center gap-2 rounded-xl bg-gold-pale px-8 text-sm font-semibold text-teal-deep transition hover:bg-gold hover:text-teal-deep">
           Register as a Vendor <ArrowRight className="size-4" />
         </Link>
         <p className="mt-3 text-xs text-slate">

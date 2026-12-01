@@ -19,14 +19,14 @@ function GoogleLogo({ className }: { className?: string }) {
  * Continue with Google (Supabase OAuth). New users land on the vendor profile form to add phone and
  * address, which Google does not share; existing vendors, staff and customers go to their usual home.
  */
-export function GoogleButton({ label = "Continue with Google", className }: { label?: string; className?: string }) {
+export function GoogleButton({ label = "Continue with Google", className, intent = "vendor", next }: { label?: string; className?: string; intent?: "vendor" | "customer"; next?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const go = async () => {
     setBusy(true); setError(null);
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?intent=vendor`, queryParams: { prompt: "select_account" } },
+      options: { redirectTo: `${window.location.origin}/auth/callback?intent=${intent}${next ? `&next=${encodeURIComponent(next)}` : ""}`, queryParams: { prompt: "select_account" } },
     });
     if (error) { setBusy(false); setError("Google sign-in isn't available right now. Please use email instead."); }
   };

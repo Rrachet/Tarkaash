@@ -51,6 +51,6 @@ export async function requireRole(roles: AppRole[], next = "/"): Promise<Viewer>
 export async function requireVendor(): Promise<Viewer & { vendorId: string }> {
   const viewer = await requireRole(["vendor", "admin"], "/vendor");
   const vendorId = viewer.vendorIds[0];
-  if (!vendorId) redirect("/list-your-service");
+  if (!vendorId) redirect("/vendor/register");
   return { ...viewer, vendorId };
 }

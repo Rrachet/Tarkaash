@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enquirySchema, paymentSchema, ticketSchema, serviceSchema, dateRangeSchema, fieldErrors } from "@/lib/validation";
+import { enquirySchema, paymentSchema, ticketSchema, serviceSchema, dateRangeSchema, fieldErrors, vendorApplicationSchema } from "@/lib/validation";
 
 const base = {
   idempotencyKey: "abcdefgh-1234",
@@ -83,5 +83,34 @@ describe("dateRangeSchema", () => {
     expect(dateRangeSchema.safeParse({ from: "2026-01-01", to: "2026-03-01" }).success).toBe(true);
     expect(dateRangeSchema.safeParse({ from: "2026-03-01", to: "2026-01-01" }).success).toBe(false);
     expect(dateRangeSchema.safeParse({ from: "2024-01-01", to: "2026-01-01" }).success).toBe(false);
+  });
+});
+
+describe("vendor registration (quick vendor interest form)", () => {
+  const base = {
+    businessName: "Meera's Home Baking", fullName: "Meera Rao", phone: "98765 43210",
+    categoryId: "3f1d8c2e-6b7a-4c1e-9f0a-2b3c4d5e6f70", city: "Hyderabad", locality: "Kondapur",
+    address: "Flat 4B, Lake View Apartments, Kondapur, 500084", helpWith: ["visibility", "enquiries"], consent: true,
+  } as const;
+
+  it("accepts a complete registration and cleans the phone number", () => {
+    const r = vendorApplicationSchema.safeParse(base);
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.phone).toBe("9876543210");
+  });
+
+  it("requires name, phone, address and consent", () => {
+    for (const k of ["fullName", "phone", "address"] as const) {
+      expect(vendorApplicationSchema.safeParse({ ...base, [k]: "" }).success).toBe(false);
+    }
+    expect(vendorApplicationSchema.safeParse({ ...base, consent: false }).success).toBe(false);
+  });
+
+  it("only allows the listed help options", () => {
+    expect(vendorApplicationSchema.safeParse({ ...base, helpWith: ["visibility", "free money"] }).success).toBe(false);
+  });
+
+  it("rejects an invalid phone number", () => {
+    expect(vendorApplicationSchema.safeParse({ ...base, phone: "12345" }).success).toBe(false);
   });
 });

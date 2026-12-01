@@ -126,7 +126,7 @@ export async function updateSetting(key: SettingKey, value: unknown): Promise<Ac
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { error, count } = await supabase.from("settings")
-    .update({ value: parsed.data as Json, updated_by: user?.id ?? null, updated_at: new Date().toISOString() }, { count: "exact" })
+    .update({ value: parsed.data as NonNullable<Json>, updated_by: user?.id ?? null, updated_at: new Date().toISOString() }, { count: "exact" })
     .eq("key", key);
   if (error) return fail(friendlyError(error));
   if (!count) return fail("Only admins can change settings.");

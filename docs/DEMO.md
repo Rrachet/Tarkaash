@@ -24,8 +24,8 @@ Notifications for demo accounts (`@example.com`) are delivered to the **demo inb
 
 | # | Who | Do this | What arrives |
 | --- | --- | --- | --- |
-| 1 | New vendor | Open `/login`, click **Continue with Google**, pick a Google account. Fill **Complete your vendor profile** (name and email pre-filled; add mobile, business address, category, locality) and submit. | Vendor: "Application received" (email + WhatsApp). Admin: "New provider application". |
-| 2 | Admin | **Vendors** → open the new vendor → set status **Active** and tick the verification checks. | Vendor: "Listing status: active". |
+| 1 | New vendor | Open `/login`, keep **Vendor** selected and sign in (or **Continue with Google**). A new vendor lands on **Quick vendor registration**: business name, your name, phone / WhatsApp, category, city and locality, business address, what you'd like help with, anything else, website, and the terms checkbox. Submit. The page shows "Registration under review" with a 2-hour countdown. | Vendor: "Registration received" (email + WhatsApp). Admin: "New vendor registration · approve by …". |
+| 2 | Admin | **Vendor approvals** → check the details (call or WhatsApp from the card) → **Approve**. Reminders go out at 90 minutes and when the 2 hours pass. | Vendor: "Your Tarkkash vendor registration is approved". Their next sign-in opens the vendor portal. |
 | 3 | Customer | In the incognito window open `/`, search "cake", open **Meera's Home Baking**, choose a service and send an enquiry with your phone number. The confirmation page shows the reference `TK-…`. | Customer: "We received your enquiry TK-…". Admin: "New enquiry TK-…". |
 | 4 | Admin | **Enquiry queue** → open the enquiry → **Assign** to Meera's Home Baking. | Vendor: "New enquiry assigned: TK-…". |
 | 5 | Vendor | Sign in as Meera → **Orders & bookings** → open the order → **Accept**, set the agreed price. | Customer: "Meera's Home Baking confirmed your request". |

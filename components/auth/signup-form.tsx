@@ -32,7 +32,7 @@ export function SignupForm({ next }: { next?: string }) {
     <div>
       <h1 className="text-4xl font-semibold">Create your account</h1>
       <p className="mt-2 text-slate">Track your enquiries, save providers and get updates from businesses you follow.</p>
-      <GoogleButton label="Sign up with Google" className="mt-6" />
+      <GoogleButton label="Sign up with Google" className="mt-6" intent={next?.startsWith("/vendor") ? "vendor" : "customer"} next={next} />
       <div className="mt-5 flex items-center gap-4 text-xs font-medium uppercase tracking-widest text-slate" aria-hidden>
         <span className="h-px flex-1 bg-line" /> or with email <span className="h-px flex-1 bg-line" />
       </div>

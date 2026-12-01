@@ -58,6 +58,12 @@ export async function updateSession(request: NextRequest) {
   const role = (profile?.role ?? "customer") as AppRole;
   if (!required.includes(role)) {
     const url = request.nextUrl.clone();
+    // Not yet an approved vendor: complete (or check) the vendor registration instead.
+    if (role === "customer" && (path === "/vendor" || path.startsWith("/vendor/"))) {
+      url.pathname = "/vendor/register";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
     url.pathname = homeFor(role);
     url.search = "?denied=1";
     return NextResponse.redirect(url);

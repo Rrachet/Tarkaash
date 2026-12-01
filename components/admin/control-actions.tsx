@@ -24,7 +24,7 @@ function useRunner() {
 }
 
 /** Asks for a reason (and optionally a typed confirmation) before a sensitive action. */
-function ReasonDialog({ open, onClose, title, description, confirmLabel, danger, confirmText, onConfirm, pending, extra }: {
+export function ReasonDialog({ open, onClose, title, description, confirmLabel, danger, confirmText, onConfirm, pending, extra }: {
   open: boolean; onClose: () => void; title: string; description: string; confirmLabel: string; danger?: boolean;
   confirmText?: string; onConfirm: (reason: string) => void; pending: boolean; extra?: React.ReactNode;
 }) {

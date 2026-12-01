@@ -22,15 +22,18 @@ async function rejectIfBlocked(): Promise<string | null> {
   return "This account has been suspended. Contact Tarkkash support if you think this is a mistake.";
 }
 
-async function landingFor(next?: string | null): Promise<string> {
+async function landingFor(next?: string | null, intent?: "vendor" | "customer"): Promise<string> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return "/login";
   const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  return safeNext(next, homeFor((data?.role ?? "customer") as AppRole));
+  const role = (data?.role ?? "customer") as AppRole;
+  // Signing in as a vendor without an approved listing: the registration form (or its status) comes first.
+  if (intent === "vendor" && role === "customer") return "/vendor/register";
+  return safeNext(next, homeFor(role));
 }
 
-export async function signIn(input: { email: string; password: string; next?: string }): Promise<ActionResult<{ redirectTo: string }>> {
+export async function signIn(input: { email: string; password: string; next?: string; intent?: "vendor" | "customer" }): Promise<ActionResult<{ redirectTo: string }>> {
   const parsed = z.object({ email: emailSchema, password: z.string().min(1, "Enter your password.") }).safeParse(input);
   if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error));
   const supabase = await createClient();
@@ -38,7 +41,7 @@ export async function signIn(input: { email: string; password: string; next?: st
   if (error) return fail(error.code === "email_not_confirmed" ? "Please confirm your email first. Check your inbox." : "Email or password is incorrect.");
   const blocked = await rejectIfBlocked();
   if (blocked) return fail(blocked);
-  return { ok: true, data: { redirectTo: await landingFor(input.next) } };
+  return { ok: true, data: { redirectTo: await landingFor(input.next, input.intent) } };
 }
 
 export async function signUp(input: { name: string; email: string; password: string; phone?: string; next?: string }): Promise<ActionResult<{ needsConfirmation: boolean; redirectTo: string }>> {
@@ -82,7 +85,7 @@ export async function sendSignInCode(input: { email: string; next?: string }): P
   return { ok: true, data: undefined };
 }
 
-export async function verifySignInCode(input: { email: string; code: string; next?: string }): Promise<ActionResult<{ redirectTo: string }>> {
+export async function verifySignInCode(input: { email: string; code: string; next?: string; intent?: "vendor" | "customer" }): Promise<ActionResult<{ redirectTo: string }>> {
   const parsed = z.object({ email: emailSchema, code: z.string().regex(/^\d{6,8}$/, "Enter the code from your email.") }).safeParse(input);
   if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error));
   const supabase = await createClient();
@@ -90,7 +93,7 @@ export async function verifySignInCode(input: { email: string; code: string; nex
   if (error) return fail("That code is invalid or has expired.");
   const blocked = await rejectIfBlocked();
   if (blocked) return fail(blocked);
-  return { ok: true, data: { redirectTo: await landingFor(input.next) } };
+  return { ok: true, data: { redirectTo: await landingFor(input.next, input.intent) } };
 }
 
 export async function requestPasswordReset(input: { email: string }): Promise<ActionResult> {
