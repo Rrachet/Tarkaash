@@ -91,8 +91,10 @@ async function recipientsFor(n: Notification): Promise<Recipient[]> {
   }
   if (n.audience === "vendor" && n.vendor_id) {
     const { data: v } = await db.from("vendors").select("phone, is_demo").eq("id", n.vendor_id).single();
-    const { data: members } = await db.from("vendor_members").select("profiles(email, phone)").eq("vendor_id", n.vendor_id);
-    const people = (members ?? []).map((m) => (m as unknown as { profiles: { email: string | null; phone: string | null } }).profiles).filter(Boolean);
+    const { data: members } = await db.from("vendor_members").select("user_id").eq("vendor_id", n.vendor_id);
+    const ids = (members ?? []).map((m) => m.user_id as string);
+    const { data: profs } = ids.length ? await db.from("profiles").select("email, phone").in("id", ids) : { data: [] };
+    const people = (profs ?? []) as { email: string | null; phone: string | null }[];
     const out: Recipient[] = people.map((p) => ({ email: p.email, phone: null, demo: !!v?.is_demo || isDemoEmail(p.email), email_ok: true, whatsapp_ok: false }));
     const phone = v?.phone ?? people.find((p) => p.phone)?.phone ?? null;
     out.push({ email: null, phone, demo: !!v?.is_demo, email_ok: false, whatsapp_ok: true });
