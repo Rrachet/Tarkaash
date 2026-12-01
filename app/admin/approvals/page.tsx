@@ -21,7 +21,7 @@ async function loadApprovals() {
   const since = new Date(now - 30 * 86_400_000).toISOString();
   const [{ data: pending }, { data: recent }] = await Promise.all([
     supabase.from("vendors")
-      .select("id, name, owner_name, phone, address, locality, city, website, help_with, applicant_notes, submitted_at, approval_due_at, created_at, categories:primary_category_id(name), vendor_members(profiles(email))")
+      .select("id, name, owner_name, phone, address, locality, city, website, help_with, applicant_notes, submitted_at, approval_due_at, created_at, categories:primary_category_id(name), vendor_members(user_id)")
       .eq("status", "pending").order("approval_due_at", { ascending: true, nullsFirst: false }).order("created_at"),
     supabase.from("vendors").select("submitted_at, approved_at").not("approved_at", "is", null).not("submitted_at", "is", null).gte("approved_at", since),
   ]);
@@ -29,7 +29,11 @@ async function loadApprovals() {
   const mins = (recent ?? []).map((r) => (new Date(r.approved_at!).getTime() - new Date(r.submitted_at!).getTime()) / 60_000).sort((a, b) => a - b);
   const median = mins.length ? Math.round(mins[Math.floor(mins.length / 2)]!) : null;
   const onTime = mins.length ? Math.round((mins.filter((m) => m <= 120).length / mins.length) * 100) : null;
-  return { pending, overdue, median, onTime };
+  const userIds = (pending ?? []).flatMap((v) => v.vendor_members.map((m) => m.user_id));
+  const { data: people } = userIds.length ? await supabase.from("profiles").select("id, email").in("id", userIds) : { data: [] };
+  const emailOf = new Map((people ?? []).map((x) => [x.id, x.email]));
+  const rows = (pending ?? []).map((v) => ({ ...v, email: v.vendor_members.map((m) => emailOf.get(m.user_id)).find(Boolean) ?? null }));
+  return { pending: rows, overdue, median, onTime };
 }
 
 export default async function ApprovalsPage() {
@@ -51,7 +55,7 @@ export default async function ApprovalsPage() {
       ) : (
         <ul className="mt-6 space-y-4">
           {pending.map((v) => {
-            const email = (v.vendor_members as unknown as { profiles: { email: string | null } | null }[])?.[0]?.profiles?.email;
+            const email = v.email;
             return (
               <li key={v.id} className="card p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
