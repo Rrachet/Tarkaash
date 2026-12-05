@@ -95,12 +95,12 @@ export function OrderActions({ orderId, status, role, agreedAmount, scheduledFor
           const fd = new FormData(e.currentTarget);
           setFe({});
           start(async () => {
-            const r = await recordPayment({ orderId, amount: Number(fd.get("amount")), method: String(fd.get("method")) as "upi", reference: String(fd.get("reference") ?? "") });
+            const r = await recordPayment({ orderId, amount: Number(fd.get("amount")), method: String(fd.get("paymentMethod")) as "upi", reference: String(fd.get("reference") ?? "") });
             if (r.ok) { setPayOpen(false); toast("success", "Payment recorded"); router.refresh(); } else { setError(r.error); setFe(r.fieldErrors ?? {}); }
           });
         }}>
           <Field label="Amount received (₹)" name="amount" error={fe.amount}><Input name="amount" type="number" min={1} defaultValue={agreedAmount ?? ""} error={fe.amount} /></Field>
-          <Field label="Method" name="method"><Select name="method" defaultValue="upi"><option value="upi">UPI</option><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option></Select></Field>
+          <Field label="Method" name="paymentMethod"><Select name="paymentMethod" defaultValue="upi"><option value="upi">UPI</option><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option></Select></Field>
           <Field label="Transaction reference" name="reference" error={fe.reference} hint="Required for non-cash payments."><Input name="reference" error={fe.reference} /></Field>
           <Button type="submit" variant="gold" className="w-full" loading={pending}>Record payment</Button>
         </form>

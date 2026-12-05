@@ -97,7 +97,7 @@ await vendor.page.waitForTimeout(1500);
 await click(/Mark service delivered/);
 log("Agreed ₹1,350, started and delivered");
 await vendor.page.getByRole("button", { name: /Record payment/ }).click();
-await vendor.page.selectOption("select[name=method]", "upi");
+await vendor.page.selectOption("select[name=paymentMethod]", "upi");
 await vendor.page.getByRole("button", { name: /^Record payment$/ }).last().click();
 await vendor.page.getByText("Add the transaction reference").waitFor();
 await vendor.page.fill("input[name=reference]", "UPI-E2E-0001");
