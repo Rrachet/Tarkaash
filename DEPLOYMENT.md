@@ -4,14 +4,14 @@
 
 | Piece | Where |
 | --- | --- |
-| Website | https://www.tarkkash.com, hosted on **Netlify** (free plan), site `tarkkash` (`tarkkash.netlify.app`). GoDaddy DNS: `www` CNAME `tarkkash.netlify.app`, `@` A `75.2.60.5` |
+| Website | Vercel (Hobby), team **Tarkkash** (contact@tarkkash.com), project `tarkaash`: https://tarkaash-tarkkash.vercel.app. Custom domain www.tarkkash.com to be added under Settings → Domains, then GoDaddy DNS set to the values Vercel shows. |
+| Functions region | `bom1` Mumbai, next to the database |
 | Database / Auth / Storage | Supabase project `tarkaash` (`mimlefjoxiagejvyopfd`, ap-south-1 Mumbai) |
-| Source | GitHub `Rrachet/Tarkaash`, branch `main` |
-| Previous host | Vercel project `tarkaash` (team "Amar's projects"), paused when that free account went over its limits. Not used any more. |
+| Source | GitHub `Rrachet/Tarkaash`, branch `main` (production) |
 
-**Deploys:** `.github/workflows/deploy.yml` builds and deploys to Netlify on every push to `main` (other branches, including Dependabot, never deploy). It needs one repository secret, `NETLIFY_AUTH_TOKEN` (a Netlify personal access token); until it is set the workflow skips. Manual deploy from a checkout: `npx netlify-cli deploy --prod` with `NETLIFY_AUTH_TOKEN` set.
+**Deploys:** every push to `main` builds and deploys automatically through Vercel's Git integration. Other branches (including Dependabot) are skipped by the Ignored Build Step, which keeps the free plan's build and usage limits safe.
 
-Site environment variables (Netlify → Site configuration → Environment variables): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL=https://www.tarkkash.com`.
+Environment variables (Vercel → Project → Settings → Environment Variables): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL=https://www.tarkkash.com`.
 
 GitHub Actions runs lint, typecheck, unit tests and build on each push.
 
