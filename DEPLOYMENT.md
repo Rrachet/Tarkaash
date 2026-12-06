@@ -4,7 +4,7 @@
 
 | Piece | Where |
 | --- | --- |
-| Website | Vercel (Hobby), team **Tarkkash** (contact@tarkkash.com), project `tarkaash`: https://tarkaash-tarkkash.vercel.app. Custom domain www.tarkkash.com to be added under Settings → Domains, then GoDaddy DNS set to the values Vercel shows. |
+| Website | Vercel (Hobby), team **Tarkkash** (contact@tarkkash.com), project `tarkaash`: https://tarkaash-tarkkash.vercel.app. Custom domains: **www.tarkkash.com** (primary) and **tarkkash.com** (308 redirect to www). The vercel.app address redirects to www. |
 | Functions region | `bom1` Mumbai, next to the database |
 | Database / Auth / Storage | Supabase project `tarkaash` (`mimlefjoxiagejvyopfd`, ap-south-1 Mumbai) |
 | Source | GitHub `Rrachet/Tarkaash`, branch `main` (production) |
@@ -29,7 +29,7 @@ After changing env vars, redeploy (Vercel → Deployments → ⋯ → Redeploy).
 
 **Authentication → URL Configuration**
 - Site URL: `https://www.tarkkash.com`
-- Redirect URLs: `https://www.tarkkash.com/**`, `https://tarkkash.com/**`, `https://tarkaash.vercel.app/**` (add `http://localhost:3000/**` for local development)
+- Redirect URLs: `https://www.tarkkash.com/**`, `https://tarkkash.com/**`, `https://tarkaash-tarkkash.vercel.app/**` (add `http://localhost:3000/**` for local development)
 
 **Authentication → Providers → Email**
 - *Confirm email*: **off** for the demo, so signups work instantly. Supabase's built-in mailer only delivers to your own team's addresses.
