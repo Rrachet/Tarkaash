@@ -3,7 +3,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 import { CATEGORY_SEO } from "@/lib/content/seo";
 
 /** Old public address that now forwards to the custom domain. Preview deployment URLs are left alone. */
-const LEGACY_HOST = "tarkaash.vercel.app";
+const LEGACY_HOST = "tarkaash-tarkkash.vercel.app";
 
 export async function proxy(request: NextRequest) {
   // The old vercel.app address moves permanently to the main domain, keeping the path and query.
