@@ -73,7 +73,7 @@ export function VendorWorkspace({ vendor, services, media, updates, reviews, rat
 
   return (
     <div className="container-page grid gap-8 py-10 lg:grid-cols-[1fr_400px] lg:gap-10">
-      <div id="reviews-anchor" className="min-w-0">
+      <div id="reviews-anchor" data-tour="vendor-services" className="min-w-0">
         <Tabs items={tabs} sticky />
         <SupportLocal name={vendor.name} />
       </div>
@@ -189,7 +189,7 @@ function Reviews({ reviews, rating }: { reviews: Props["reviews"]; rating: NonNu
   const [shown, setShown] = useState(6);
   if (!reviews.length) return <EmptyState title="No reviews yet" />;
   return (
-    <div id="reviews" className="scroll-mt-28 space-y-6">
+    <div id="reviews" data-tour="vendor-reviews" className="scroll-mt-28 space-y-6">
       <div className="grid gap-6 rounded-2xl border border-line bg-white p-6 sm:grid-cols-[180px_1fr]">
         <div className="text-center sm:border-r sm:border-line sm:pr-6">
           <p className="font-display text-5xl font-semibold">{rating.avg.toFixed(1)}</p>

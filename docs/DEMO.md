@@ -2,7 +2,7 @@
 
 A 10 to 15 minute walkthrough of the whole product: vendor onboarding, customer enquiry, order lifecycle, and the email and WhatsApp notifications each step sends.
 
-Live site: **https://www.tarkkash.com**. All demo accounts share one password. It is kept out of this public repo: ask the Tarkkash team for it.
+Live site: **https://www.tarkkash.com**. Self-guided version for anyone: **https://www.tarkkash.com/demo** opens a 22-step tour (customer, vendor, behind the scenes) with an "Ask Tarkkash" AI chat. Open one chapter directly with `/demo?start=vendor` or `/demo?start=team`. All demo accounts share one password. It is kept out of this public repo: ask the Tarkkash team for it.
 
 | Role | Login | Lands on |
 | --- | --- | --- |

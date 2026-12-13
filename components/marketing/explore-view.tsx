@@ -47,7 +47,7 @@ export function ExploreView({ categories, vendors, sp, active, heading, intro, c
           </nav>
           <h1 style={{ "--d": "80ms" } as React.CSSProperties} className="mt-3 text-4xl font-semibold sm:text-5xl">{heading}</h1>
           <p style={{ "--d": "160ms" } as React.CSSProperties} className="mt-2 max-w-2xl text-white/75">{intro}</p>
-          <form action={base} method="get" role="search" style={{ "--d": "240ms" } as React.CSSProperties} className="mt-7 grid gap-2 rounded-2xl bg-white p-2 text-ink shadow-[var(--shadow-lift)] md:grid-cols-[1fr_200px_200px_auto]">
+          <form data-tour="explore-filters" action={base} method="get" role="search" style={{ "--d": "240ms" } as React.CSSProperties} className="mt-7 grid gap-2 rounded-2xl bg-white p-2 text-ink shadow-[var(--shadow-lift)] md:grid-cols-[1fr_200px_200px_auto]">
             <label className="flex items-center gap-3 px-3">
               <Search className="size-5 text-teal" aria-hidden /><span className="sr-only">Keyword</span>
               <input name="q" defaultValue={sp.q} placeholder="Search cakes, tiffin, tuition…" className="h-11 w-full bg-transparent focus:outline-none" />
@@ -94,7 +94,7 @@ export function ExploreView({ categories, vendors, sp, active, heading, intro, c
         </div>
 
         {vendors.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-stagger>
+          <div data-tour="explore-results" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-stagger>
             {vendors.map((v, i) => <VendorCard key={v.id} v={v} priority={i < 4} />)}
           </div>
         ) : (

@@ -17,6 +17,7 @@ import { PointerGlow } from "@/components/motion/pointer-glow";
 import { RotatingSearchInput } from "@/components/motion/rotating-input";
 import { CountUp } from "@/components/motion/count-up";
 import { FaqSection } from "@/components/marketing/faq";
+import { TourStartButton } from "@/components/tour/tour";
 import { CATEGORY_SEO, HOME_FAQS, LOCALITY_PAGES, SITE_DESCRIPTION, SITE_KEYWORDS } from "@/lib/content/seo";
 
 const SEARCH_EXAMPLES = ["Cakes, tiffins, tuition, travel", "A birthday cake for Saturday", "Daily lunch tiffin in Kondapur", "Maths tutor for class 8", "A weekend trip to Coorg", "Bridal mehendi artist"];
@@ -51,7 +52,7 @@ export default async function HomePage() {
               Trusted local services in Hyderabad. Find home bakers, tiffin services, home tutors, beauticians and travel planners near you, and let Tarkkash coordinate every enquiry.
             </p>
 
-            <form action="/services" method="get" role="search" style={{ "--d": "480ms" } as React.CSSProperties}
+            <form data-tour="hero-search" action="/services" method="get" role="search" style={{ "--d": "480ms" } as React.CSSProperties}
               className="group/search mt-8 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-[var(--shadow-lift)] sm:flex-row sm:items-center sm:rounded-full lg:flex-col lg:items-stretch lg:rounded-2xl xl:flex-row xl:items-center xl:rounded-full ring-0 ring-gold/0 transition-[box-shadow] duration-500 focus-within:ring-4 focus-within:ring-gold/35">
               <label className="flex min-w-0 flex-1 items-center gap-3 px-4">
                 <Search className="size-5 shrink-0 text-teal" aria-hidden />
@@ -69,13 +70,18 @@ export default async function HomePage() {
               <button className="btn-sheen h-12 rounded-full bg-gold px-7 font-semibold text-teal-deep transition hover:bg-gold-600 hover:text-white active:scale-95">Search</button>
             </form>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm" style={{ "--d": "620ms" } as React.CSSProperties}>
+            <div data-tour="hero-popular" className="mt-5 flex flex-wrap items-center gap-2 text-sm" style={{ "--d": "620ms" } as React.CSSProperties}>
               <span className="text-white/60">Popular:</span>
               {["Birthday cake", "Daily tiffin", "Maths tuition", "AC service", "Honeymoon package"].map((t) => (
                 <Link key={t} href={`/services?q=${encodeURIComponent(t.split(" ").slice(-1)[0]!)}`}
                   className="rounded-full border border-white/20 px-3 py-1 text-white/85 transition duration-300 hover:-translate-y-0.5 hover:border-gold hover:bg-gold/10 hover:text-gold">{t}</Link>
               ))}
             </div>
+
+            <TourStartButton style={{ "--d": "720ms" } as React.CSSProperties}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white ring-1 ring-gold/60 transition hover:bg-gold hover:text-teal-deep">
+              <Sparkles className="size-4 text-gold" aria-hidden />New here? Take the 2-minute tour
+            </TourStartButton>
           </div>
 
           <HeroMosaic />
@@ -99,7 +105,7 @@ export default async function HomePage() {
       </div>
 
       {/* ---------- Categories ---------- */}
-      <section className="container-page py-16 sm:py-20">
+      <section data-tour="home-categories" className="container-page py-16 sm:py-20">
         <SectionHeading eyebrow="Explore services" title="Everything your home needs, from people nearby"
           action={<Link href="/services" className="text-sm font-semibold text-teal hover:underline">View all →</Link>} />
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9" data-stagger="zoom">
@@ -116,7 +122,7 @@ export default async function HomePage() {
       </section>
 
       {/* ---------- Recommended ---------- */}
-      <section className="bg-cream-200/60 py-16 sm:py-20">
+      <section data-tour="home-vendors" className="bg-cream-200/60 py-16 sm:py-20">
         <div className="container-page">
           <SectionHeading eyebrow="Recommended near you" title="Local providers people love"
             action={<ButtonLink href="/services" variant="outline" size="sm">See all providers</ButtonLink>}>
@@ -129,7 +135,7 @@ export default async function HomePage() {
       </section>
 
       {/* ---------- How it works ---------- */}
-      <section className="container-page py-16 sm:py-24">
+      <section data-tour="home-how" className="container-page py-16 sm:py-24">
         <SectionHeading align="center" eyebrow="How Tarkkash works" title="One enquiry. One point of contact.">
           You tell us what you need. We coordinate with the right provider and stay with you until it&apos;s done.
         </SectionHeading>
@@ -235,7 +241,7 @@ export default async function HomePage() {
       <FaqSection faqs={HOME_FAQS} title="Questions about Tarkkash" eyebrow="FAQ" className="container-page py-16 sm:py-20" />
 
       {/* ---------- Vendor CTA ---------- */}
-      <section className="container-page">
+      <section data-tour="home-vendor-cta" className="container-page">
         <PointerGlow className="overflow-hidden rounded-[2rem] bg-teal-deep px-6 py-12 text-white sm:px-12 lg:px-16">
           <div className="pattern-jaali absolute inset-0 opacity-30" aria-hidden />
           <div className="absolute -right-24 -bottom-24 size-80 animate-drift rounded-full bg-gold/15 blur-3xl" aria-hidden />

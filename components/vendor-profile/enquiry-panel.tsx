@@ -136,7 +136,7 @@ export function EnquiryPanel({ vendor, services, selectedId, onSelect, assist, v
 
   return (
     <div className="space-y-4">
-      <form onSubmit={onSubmit} noValidate className="card overflow-hidden">
+      <form data-tour="vendor-enquiry" onSubmit={onSubmit} noValidate className="card overflow-hidden">
         <div className="border-b border-line bg-gradient-to-br from-mint/70 to-white px-6 py-5">
           <h2 className="text-2xl font-semibold">Make your enquiry through Tarkkash</h2>
           <p className="mt-1 text-sm text-slate">Tell us what you need and we&apos;ll coordinate with {vendor.name.split(" ")[0]} for you.</p>

@@ -22,6 +22,8 @@ GitHub Actions runs lint, typecheck, unit tests and build on each push.
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://mimlefjoxiagejvyopfd.supabase.co` | |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` | Browser-safe; row level security protects data. No service-role key is used anywhere. |
 | `NEXT_PUBLIC_SITE_URL` | `https://www.tarkkash.com` | Canonical address: page links, sitemap, share previews and auth email links. |
+| `ANTHROPIC_API_KEY` | `sk-ant-…` (secret) | Turns on the "Ask Tarkkash" chat in the demo guide. Without it the chat is hidden and the tour still works. |
+| `ASSIST_MODEL`, `ASSIST_DAILY_CAP`, `ASSIST_PER_VISITOR_DAILY` | optional | Chat model (default `claude-opus-5-5`) and question limits (defaults 1500 per day site-wide, 40 per visitor). |
 
 After changing env vars, redeploy (Vercel → Deployments → ⋯ → Redeploy).
 

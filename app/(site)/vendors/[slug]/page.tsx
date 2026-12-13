@@ -64,7 +64,7 @@ export default async function VendorPage({ params, searchParams }: { params: Par
             {v.category && <> / <Link href={`/services/${v.category.slug}`} className="hover:text-white">{v.category.name}</Link></>}
             {" / "}<span className="text-white/90">{v.name}</span>
           </nav>
-          <div style={{ "--d": "120ms" } as React.CSSProperties} className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
+          <div data-tour="vendor-hero" style={{ "--d": "120ms" } as React.CSSProperties} className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
             <Avatar src={v.avatar_url} name={v.name} size={128} className="animate-pop ring-4 ring-gold shadow-[var(--shadow-lift)] [animation-delay:250ms]" />
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
