@@ -28,8 +28,15 @@ async function landingFor(next?: string | null, intent?: "vendor" | "customer"):
   if (!user) return "/login";
   const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   const role = (data?.role ?? "customer") as AppRole;
-  // Signing in as a vendor without an approved listing: the registration form (or its status) comes first.
-  if (intent === "vendor" && role === "customer") return "/vendor/register";
+  // Signing in as a vendor without an approved listing: the registration form (or its status) comes first,
+  // unless this is an existing customer who simply left the Vendor tab selected.
+  if (intent === "vendor" && role === "customer" && (!next || next.startsWith("/vendor"))) {
+    const [{ count: applications }, { count: customerRecords }] = await Promise.all([
+      supabase.from("vendor_members").select("vendor_id", { count: "exact", head: true }).eq("user_id", user.id),
+      supabase.from("customers").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+    ]);
+    if (applications || !customerRecords) return "/vendor/register";
+  }
   return safeNext(next, homeFor(role));
 }
 
