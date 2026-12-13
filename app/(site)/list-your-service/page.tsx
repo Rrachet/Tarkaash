@@ -6,6 +6,7 @@ import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ButtonLink } from "@/components/ui/button";
 import { GoogleButton } from "@/components/auth/google-button";
+import { googleSignInEnabled } from "@/lib/supabase/providers";
 import { HOME_IMAGES } from "@/lib/content/site";
 import { sizedImage } from "@/lib/format";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default async function ListYourServicePage() {
-  const viewer = await getViewer();
+  const [viewer, google] = await Promise.all([getViewer(), googleSignInEnabled()]);
   let existing: { name: string; status: string } | null = null;
   if (viewer?.vendorIds.length) {
     const supabase = await createClient();
@@ -76,9 +77,13 @@ export default async function ListYourServicePage() {
             <div className="text-center">
               <h2 className="text-2xl font-semibold">Register as a vendor</h2>
               <p className="mt-2 text-slate">Sign in first so you can track your application and manage your listing.</p>
-              <GoogleButton className="mx-auto mt-6 max-w-sm" intent="vendor" next="/vendor/register" />
-              <p className="my-4 text-xs font-medium uppercase tracking-widest text-slate">or use email</p>
-              <div className="flex flex-wrap justify-center gap-3">
+              {google && (
+                <>
+                  <GoogleButton className="mx-auto mt-6 max-w-sm" intent="vendor" next="/vendor/register" />
+                  <p className="my-4 text-xs font-medium uppercase tracking-widest text-slate">or use email</p>
+                </>
+              )}
+              <div className={google ? "flex flex-wrap justify-center gap-3" : "mt-6 flex flex-wrap justify-center gap-3"}>
                 <ButtonLink href="/signup?next=/vendor/register" variant="gold" size="lg">Create account</ButtonLink>
                 <ButtonLink href="/login?next=/vendor/register" variant="outline" size="lg">I already have one</ButtonLink>
               </div>

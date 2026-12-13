@@ -10,7 +10,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { GoogleButton } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 
-export function SignupForm({ next }: { next?: string }) {
+export function SignupForm({ next, google = false }: { next?: string; google?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [fe, setFe] = useState<Record<string, string>>({});
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -32,10 +32,14 @@ export function SignupForm({ next }: { next?: string }) {
     <div>
       <h1 className="text-4xl font-semibold">Create your account</h1>
       <p className="mt-2 text-slate">Track your enquiries, save providers and get updates from businesses you follow.</p>
-      <GoogleButton label="Sign up with Google" className="mt-6" intent={next?.startsWith("/vendor") ? "vendor" : "customer"} next={next} />
-      <div className="mt-5 flex items-center gap-4 text-xs font-medium uppercase tracking-widest text-slate" aria-hidden>
-        <span className="h-px flex-1 bg-line" /> or with email <span className="h-px flex-1 bg-line" />
-      </div>
+      {google && (
+        <>
+          <GoogleButton label="Sign up with Google" className="mt-6" intent={next?.startsWith("/vendor") ? "vendor" : "customer"} next={next} />
+          <div className="mt-5 flex items-center gap-4 text-xs font-medium uppercase tracking-widest text-slate" aria-hidden>
+            <span className="h-px flex-1 bg-line" /> or with email <span className="h-px flex-1 bg-line" />
+          </div>
+        </>
+      )}
       <form className="mt-5 space-y-4" noValidate onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);

@@ -51,6 +51,8 @@ Supabase → Authentication → **Sign In / Providers** → Email → turn off *
    - Authorised redirect URI: `https://mimlefjoxiagejvyopfd.supabase.co/auth/v1/callback`
 4. Copy the Client ID and Client secret into Supabase → Authentication → **Sign In / Providers → Google** → enable → Save.
 
+The Continue with Google buttons stay hidden until the provider is enabled, then appear on the site automatically within about 5 minutes.
+
 Google shares name, email and photo. Phone and business address are collected on the vendor profile form right after sign-in.
 
 ### 3. Email (Resend)

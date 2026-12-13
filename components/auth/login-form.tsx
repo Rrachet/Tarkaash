@@ -12,7 +12,7 @@ import { GoogleButton } from "@/components/auth/google-button";
 
 const iconInput = "pl-11";
 
-export function LoginForm({ next, linkError, notice, initialAs = "vendor" }: { next?: string; linkError?: boolean; notice?: string; initialAs?: "vendor" | "customer" }) {
+export function LoginForm({ next, linkError, notice, initialAs = "vendor", google = false }: { next?: string; linkError?: boolean; notice?: string; initialAs?: "vendor" | "customer"; google?: boolean }) {
   const [as, setAs] = useState<"vendor" | "customer">(initialAs);
   const [mode, setMode] = useState<"password" | "code">("password");
   const [codeSent, setCodeSent] = useState(false);
@@ -124,10 +124,14 @@ export function LoginForm({ next, linkError, notice, initialAs = "vendor" }: { n
           </form>
         )}
 
-        <div className="flex items-center gap-4 py-1 text-xs font-medium uppercase tracking-widest text-slate" aria-hidden>
-          <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
-        </div>
-        <GoogleButton intent={as} next={next} />
+        {google && (
+          <>
+            <div className="flex items-center gap-4 py-1 text-xs font-medium uppercase tracking-widest text-slate" aria-hidden>
+              <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+            </div>
+            <GoogleButton intent={as} next={next} />
+          </>
+        )}
         <button type="button" onClick={() => switchMode(mode === "password" ? "code" : "password")}
           className="flex w-full items-center justify-center gap-2 text-sm font-semibold text-teal hover:underline">
           {mode === "password" ? <><Mail className="size-4" /> Email me a one-time code instead</> : <><Lock className="size-4" /> Log in with password instead</>}
