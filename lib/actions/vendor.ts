@@ -140,16 +140,6 @@ export async function removeGalleryImage(mediaId: string): Promise<ActionResult>
   return { ok: true, data: undefined };
 }
 
-export async function postVendorUpdate(vendorId: string, title: string, body?: string): Promise<ActionResult> {
-  const t = title.trim();
-  if (t.length < 3 || t.length > 120) return fail("Add a short title (3 to 120 characters).");
-  const supabase = await createClient();
-  const { error } = await supabase.from("vendor_updates").insert({ vendor_id: vendorId, title: t, body: body?.trim().slice(0, 1000) || null });
-  if (error) return fail(friendlyError(error));
-  revalidatePath("/vendor/followers");
-  return { ok: true, data: undefined };
-}
-
 /** "List your service" application from a signed-in user. */
 export async function applyAsVendor(input: Omit<VendorApplicationInput, "consent"> & { consent: boolean }): Promise<ActionResult<{ vendorId: string; refCode: string; dueAt: string }>> {
   const parsed = vendorApplicationSchema.safeParse(input);

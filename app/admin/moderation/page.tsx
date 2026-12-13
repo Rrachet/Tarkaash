@@ -9,6 +9,7 @@ import { PageTitle } from "@/components/portal/topbar";
 import { EmptyState } from "@/components/ui/misc";
 import { StatusBadge } from "@/components/ui/badge";
 import { ContentActions } from "@/components/admin/control-actions";
+import { ApprovalCountdown } from "@/components/vendor-portal/approval-countdown";
 import { MODERATION_STATUS } from "@/lib/status";
 import { sizedImage, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -45,7 +46,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageTitle title="Content approval">
-        New or edited vendor posts, services and photos wait here and appear publicly only after approval. Reject with a reason or delete anything inappropriate.
+        New or edited vendor posts, services and photos wait here and appear publicly only after approval. Posts carry a 30-minute review promise: you get a reminder 10 minutes before it runs out. Reject with a reason or delete anything inappropriate.
       </PageTitle>
 
       <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Content type">
@@ -81,11 +82,21 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge map={MODERATION_STATUS} status={it.moderation} />
+                  {it.dueAt && <ApprovalCountdown dueAt={it.dueAt} compact />}
                   <span className="text-xs text-slate">{timeAgo(it.createdAt)}</span>
                 </div>
                 <p className="font-display text-lg font-semibold leading-snug">{it.title}</p>
                 {it.extra && <p className="text-sm font-semibold text-teal">{it.extra}</p>}
                 {it.body && <p className="line-clamp-4 whitespace-pre-line text-sm text-ink/85">{it.body}</p>}
+                {it.images && it.images.length > 1 && (
+                  <div className="flex gap-2">
+                    {it.images.slice(1).map((src) => (
+                      <a key={src} href={src} target="_blank" rel="noreferrer" className="relative size-14 overflow-hidden rounded-lg bg-cream-200">
+                        <Image src={sizedImage(src, 120, 120)!} alt="" fill unoptimized className="object-cover" sizes="56px" />
+                      </a>
+                    ))}
+                  </div>
+                )}
                 {it.note && <p className="rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger">Reason given: {it.note}</p>}
                 <p className="text-xs text-slate">
                   By <Link href={`/admin/vendors/${it.vendorId}`} className="font-semibold text-teal hover:underline">{it.vendorName}</Link>

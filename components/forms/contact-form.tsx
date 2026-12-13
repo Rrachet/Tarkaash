@@ -41,11 +41,11 @@ export function ContactForm({ initialTopic, initialMessage }: { initialTopic?: s
     }}>
       {error && <FormMessage>{error}</FormMessage>}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Your name" name="name" required error={fe.name}><Input name="name" autoComplete="name" error={fe.name} /></Field>
-        <Field label="Email address" name="email" required error={fe.email}><Input name="email" type="email" autoComplete="email" error={fe.email} /></Field>
+        <Field label="Your name" name="name" required error={fe.name}><Input name="name" placeholder="e.g. Priya Sharma" autoComplete="name" error={fe.name} /></Field>
+        <Field label="Email address" name="email" required error={fe.email}><Input name="email" placeholder="e.g. you@example.com" type="email" autoComplete="email" error={fe.email} /></Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Phone (optional)" name="phone" error={fe.phone}><Input name="phone" type="tel" error={fe.phone} /></Field>
+        <Field label="Phone (optional)" name="phone" error={fe.phone}><Input name="phone" placeholder="e.g. 98765 43210" type="tel" error={fe.phone} /></Field>
         <Field label="Subject" name="topic" required error={fe.topic}>
           <Select name="topic" defaultValue={initialTopic ?? ""} error={fe.topic}>
             <option value="" disabled>Select a topic</option>

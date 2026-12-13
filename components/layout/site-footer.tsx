@@ -17,7 +17,7 @@ export async function SiteFooter() {
         </div>
         <FooterCol title="Explore" links={categories.slice(0, 6).map((c) => ({ href: `/services/${c.slug}`, label: c.name }))} />
         <FooterCol title="Tarkkash" links={[
-          { href: "/how-it-works", label: "How it works" }, { href: "/about", label: "About us" },
+          { href: "/how-it-works", label: "How it works" }, { href: "/posts", label: "Posts" }, { href: "/about", label: "About us" },
           { href: "/contact", label: "Contact" }, { href: "/list-your-service", label: "List your service" },
         ]} />
         <FooterCol title="Account" links={[

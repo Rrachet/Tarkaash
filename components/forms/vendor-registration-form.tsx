@@ -56,7 +56,7 @@ export function VendorRegistrationForm({ categories, defaults }: Props) {
           <Input name="businessName" error={fe.businessName} placeholder="e.g. Meera's Home Baking" autoComplete="organization" />
         </Field>
         <Field label="2. Your name" name="fullName" required error={fe.fullName}>
-          <Input name="fullName" error={fe.fullName} defaultValue={defaults.fullName ?? ""} autoComplete="name" />
+          <Input name="fullName" placeholder="e.g. Meera Reddy" error={fe.fullName} defaultValue={defaults.fullName ?? ""} autoComplete="name" />
         </Field>
         <Field label="3. Phone / WhatsApp" name="phone" required hint="We confirm your registration and send enquiries here." error={fe.phone}>
           <Input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" defaultValue={defaults.phone ?? ""} error={fe.phone} />
@@ -72,7 +72,7 @@ export function VendorRegistrationForm({ categories, defaults }: Props) {
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="6. City" name="city" required error={fe.city}>
-            <Input name="city" defaultValue="Hyderabad" error={fe.city} autoComplete="address-level2" />
+            <Input name="city" placeholder="e.g. Hyderabad" defaultValue="Hyderabad" error={fe.city} autoComplete="address-level2" />
           </Field>
           <Field label="Locality" name="locality" required error={fe.locality}>
             <Select name="locality" defaultValue="" error={fe.locality}>
@@ -107,7 +107,7 @@ export function VendorRegistrationForm({ categories, defaults }: Props) {
       </fieldset>
 
       <Field label="8. Anything else?" name="notes" hint="Your experience, what makes you special, timings, anything we should know." error={fe.notes}>
-        <Textarea name="notes" rows={3} error={fe.notes} />
+        <Textarea name="notes" placeholder="e.g. Anything we should know: timings, home studio or shop, how you take orders today." rows={3} error={fe.notes} />
       </Field>
 
       <Field label="Website / Instagram / social link" name="website" hint="Optional" error={fe.website}>

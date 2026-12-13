@@ -19,7 +19,8 @@ export default async function VendorLayout({ children }: { children: React.React
     { href: "/vendor/services", label: "Services", icon: "services" },
     { href: "/vendor/profile", label: "My profile", icon: "profile" },
     { href: "/vendor/reviews", label: "Customer reviews", icon: "reviews" },
-    { href: "/vendor/followers", label: "Followers & updates", icon: "followers" },
+    { href: "/vendor/posts", label: "Posts", icon: "posts" },
+    { href: "/vendor/followers", label: "Followers", icon: "followers" },
     { href: "/vendor/payouts", label: "Payouts & earnings", icon: "payouts" },
     { href: "/vendor/notifications", label: "Notifications", icon: "bell", badge: unread },
   ];

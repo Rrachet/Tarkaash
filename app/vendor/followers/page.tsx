@@ -4,12 +4,14 @@ import { requireVendor } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/portal/topbar";
 import { StatCard } from "@/components/ui/misc";
-import { PostUpdateForm } from "@/components/vendor-portal/post-update-form";
+import Link from "next/link";
+import { Megaphone } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
 import { timeAgo } from "@/lib/format";
 import { StatusBadge } from "@/components/ui/badge";
 import { MODERATION_STATUS } from "@/lib/status";
 
-export const metadata: Metadata = { title: "Followers & updates" };
+export const metadata: Metadata = { title: "Followers" };
 
 export default async function FollowersPage() {
   const { vendorId } = await requireVendor();
@@ -22,16 +24,21 @@ export default async function FollowersPage() {
   ]);
   return (
     <>
-      <PageTitle title="Followers & updates">Share news, seasonal offers and availability with people who follow you. New posts appear publicly once Tarkkash approves them.</PageTitle>
+      <PageTitle title="Followers">People who follow you hear about every post you publish. Write posts with photos on the Posts page.</PageTitle>
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <StatCard label="Followers" value={followers.count ?? 0} icon={<Users className="size-4" />} />
         <StatCard label="Update subscribers" value={subscribers.count ?? 0} icon={<BellRing className="size-4" />} tone="gold" />
         <StatCard label="Saved by customers" value={likes.count ?? 0} icon={<Heart className="size-4" />} tone="rose" />
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-        <PostUpdateForm vendorId={vendorId} />
+        <div className="card flex flex-col items-start gap-3 p-5">
+          <span className="flex size-11 items-center justify-center rounded-xl bg-gold-pale text-[#7a5210]"><Megaphone className="size-5" /></span>
+          <h2 className="font-sans text-base font-semibold">Tell your followers what&rsquo;s new</h2>
+          <p className="text-sm text-slate">Add photos, a headline and a caption. Tarkkash approves posts within 30 minutes, then they go live for everyone and your followers are notified.</p>
+          <ButtonLink href="/vendor/posts" variant="gold">Write a post</ButtonLink>
+        </div>
         <section data-reveal className="card p-5">
-          <h2 className="font-sans text-base font-semibold">Your updates</h2>
+          <h2 className="font-sans text-base font-semibold">Your posts <Link href="/vendor/posts" className="ml-2 text-xs font-semibold text-teal hover:underline">Manage</Link></h2>
           {updates?.length ? (
             <ul className="mt-3 divide-y divide-line">
               {updates.map((u) => (

@@ -117,7 +117,7 @@ export function LoginForm({ next, linkError, notice, initialAs = "vendor", googl
           <form onSubmit={(e) => { e.preventDefault(); verify(String(new FormData(e.currentTarget).get("code") ?? "")); }} className="space-y-4" noValidate>
             <FormMessage tone="success">If an account exists for {email}, a code is on its way. Check spam if it doesn&apos;t arrive.</FormMessage>
             <Field label="One-time code" name="code" error={fieldErrors.code}>
-              <Input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} className="h-12 text-center font-mono text-xl tracking-[0.4em]" error={fieldErrors.code} />
+              <Input name="code" placeholder="123456" inputMode="numeric" autoComplete="one-time-code" maxLength={8} className="h-12 text-center font-mono text-xl tracking-[0.4em]" error={fieldErrors.code} />
             </Field>
             <Button type="submit" size="lg" loading={pending} className="h-12 w-full rounded-xl bg-teal-deep">Verify &amp; sign in</Button>
             <button type="button" onClick={() => setCodeSent(false)} className="w-full text-sm font-semibold text-teal hover:underline">Use a different email</button>

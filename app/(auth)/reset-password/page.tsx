@@ -23,7 +23,7 @@ export default function ResetPasswordPage() {
           start(async () => { const r = await requestPasswordReset({ email }); if (r.ok) setSent(true); else setError(r.error); });
         }}>
           {error && <FormMessage>{error}</FormMessage>}
-          <Field label="Email" name="email"><Input name="email" type="email" autoComplete="email" /></Field>
+          <Field label="Email" name="email"><Input name="email" placeholder="e.g. you@example.com" type="email" autoComplete="email" /></Field>
           <Button type="submit" size="lg" loading={pending} className="w-full">Send reset link</Button>
         </form>
       )}

@@ -40,8 +40,8 @@ export function SettingsForms({ settings, canEdit }: { settings: Settings; canEd
       <Card title="Tarkkash Assist fee" row={settings.assist} approved={!!a.approved}>
         <form onSubmit={save("assist", (fd) => ({ enabled: on(fd, "enabled"), fee: num(fd, "fee"), currency: "INR", approved: on(fd, "approved"), label: String(fd.get("label")) }))} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Label" name="label"><Input name="label" defaultValue={String(a.label ?? "Tarkkash Assist")} /></Field>
-            <Field label="Fee (₹)" name="fee"><Input name="fee" type="number" min={0} defaultValue={Number(a.fee ?? 0)} /></Field>
+            <Field label="Label" name="label"><Input name="label" placeholder="e.g. Tarkkash Assist" defaultValue={String(a.label ?? "Tarkkash Assist")} /></Field>
+            <Field label="Fee (₹)" name="fee"><Input name="fee" placeholder="e.g. 499" type="number" min={0} defaultValue={Number(a.fee ?? 0)} /></Field>
           </div>
           <Checkbox name="enabled" defaultChecked={!!a.enabled} label="Offer Tarkkash Assist on enquiry forms" />
           <Checkbox name="approved" defaultChecked={!!a.approved} label="Fee approved by product owner" />
@@ -50,7 +50,7 @@ export function SettingsForms({ settings, canEdit }: { settings: Settings; canEd
       </Card>
       <Card title="Commission" row={settings.commission} approved={!!c.approved}>
         <form onSubmit={save("commission", (fd) => ({ pct: num(fd, "pct"), approved: on(fd, "approved") }))} className="space-y-3">
-          <Field label="Commission on closed orders (%)" name="pct" hint="Booked to the ledger when Tarkkash closes an order."><Input name="pct" type="number" min={0} max={50} step="0.5" defaultValue={Number(c.pct ?? 0)} /></Field>
+          <Field label="Commission on closed orders (%)" name="pct" hint="Booked to the ledger when Tarkkash closes an order."><Input name="pct" placeholder="e.g. 10" type="number" min={0} max={50} step="0.5" defaultValue={Number(c.pct ?? 0)} /></Field>
           <Checkbox name="approved" defaultChecked={!!c.approved} label="Commission approved by product owner" />
           <Button type="submit" size="sm">Save</Button>
         </form>
@@ -89,17 +89,17 @@ export function SettingsForms({ settings, canEdit }: { settings: Settings; canEd
       <Card title="Enquiry routing & abuse controls" row={settings.enquiry}>
         <form onSubmit={save("enquiry", (fd) => ({ auto_assign_requested_vendor: on(fd, "auto"), max_per_contact_per_hour: num(fd, "max") }))} className="space-y-3">
           <Checkbox name="auto" defaultChecked={!!en.auto_assign_requested_vendor} label="Auto-assign enquiries to the requested provider (skip manual review)" />
-          <Field label="Max enquiries per contact per hour" name="max"><Input name="max" type="number" min={1} max={100} defaultValue={Number(en.max_per_contact_per_hour ?? 5)} /></Field>
+          <Field label="Max enquiries per contact per hour" name="max"><Input name="max" placeholder="e.g. 5" type="number" min={1} max={100} defaultValue={Number(en.max_per_contact_per_hour ?? 5)} /></Field>
           <Button type="submit" size="sm">Save</Button>
         </form>
       </Card>
       <Card title="Public contact channels" row={settings.contact} approved={!!ct.confirmed} approvedLabel="Shown publicly">
         <form onSubmit={save("contact", (fd) => ({ email: String(fd.get("email")) || null, phone: String(fd.get("phone")) || null, address: String(fd.get("address")) || null, confirmed: on(fd, "confirmed") }))} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Email" name="email"><Input name="email" type="email" defaultValue={String(ct.email ?? "")} /></Field>
-            <Field label="WhatsApp / phone" name="phone"><Input name="phone" defaultValue={String(ct.phone ?? "")} /></Field>
+            <Field label="Email" name="email"><Input name="email" placeholder="e.g. hello@tarkkash.com" type="email" defaultValue={String(ct.email ?? "")} /></Field>
+            <Field label="WhatsApp / phone" name="phone"><Input name="phone" placeholder="e.g. +91 98765 43210" defaultValue={String(ct.phone ?? "")} /></Field>
           </div>
-          <Field label="Address" name="address"><Input name="address" defaultValue={String(ct.address ?? "")} /></Field>
+          <Field label="Address" name="address"><Input name="address" placeholder="e.g. Kondapur, Hyderabad 500084" defaultValue={String(ct.address ?? "")} /></Field>
           <Checkbox name="confirmed" defaultChecked={!!ct.confirmed} label="These details are confirmed. Show them on the Contact page." />
           <Button type="submit" size="sm">Save</Button>
         </form>

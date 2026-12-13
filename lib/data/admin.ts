@@ -71,6 +71,8 @@ export async function getAdminOrders(status: string, page = 1) {
 export type ModerationItem = {
   id: string; kind: "service" | "update" | "media"; vendorId: string; vendorName: string; vendorSlug: string;
   title: string; body: string | null; image: string | null; extra: string | null;
+  /** Posts: all photos, and when the 30-minute review promise runs out. */
+  images?: string[]; dueAt?: string | null;
   moderation: string; note: string | null; createdAt: string;
 };
 
@@ -90,11 +92,15 @@ export async function getModerationQueue(kind: "service" | "update" | "media", s
   }
   if (kind === "update") {
     const { data } = await supabase.from("vendor_updates")
-      .select("id, vendor_id, title, body, moderation, moderation_note, created_at, vendors(name, slug)")
-      .in("moderation", statuses as ("pending" | "approved" | "rejected")[]).order("created_at", { ascending: false }).limit(100);
+      .select("id, vendor_id, title, body, image_urls, approval_due_at, upvote_count, moderation, moderation_note, created_at, vendors(name, slug)")
+      .in("moderation", statuses as ("pending" | "approved" | "rejected")[])
+      .order(status === "pending" ? "approval_due_at" : "created_at", { ascending: status === "pending", nullsFirst: false }).limit(100);
     return (data ?? []).map((u) => ({
       id: u.id, kind, vendorId: u.vendor_id, vendorName: u.vendors?.name ?? "", vendorSlug: u.vendors?.slug ?? "", title: u.title,
-      body: u.body, image: null, extra: null, moderation: u.moderation, note: u.moderation_note, createdAt: u.created_at,
+      body: u.body, image: u.image_urls[0] ?? null, images: u.image_urls,
+      extra: u.moderation === "approved" ? `${u.upvote_count} upvotes` : u.image_urls.length ? `${u.image_urls.length} photo${u.image_urls.length > 1 ? "s" : ""}` : null,
+      dueAt: u.moderation === "pending" ? u.approval_due_at : null,
+      moderation: u.moderation, note: u.moderation_note, createdAt: u.created_at,
     }));
   }
   const { data } = await supabase.from("vendor_media")

@@ -111,7 +111,7 @@ export type VendorProfile = {
   category: { id: string; slug: string; name: string; icon: string } | null;
   services: PublicService[];
   media: { id: string; url: string; caption: string | null }[];
-  updates: { id: string; title: string; body: string | null; created_at: string }[];
+  updates: { id: string; title: string; body: string | null; created_at: string; image_urls: string[]; upvote_count: number }[];
   reviews: { id: string; author_name: string; rating: number; body: string | null; created_at: string; is_demo: boolean }[];
   rating: { avg: number; count: number; distribution: number[] } | null;
 };
@@ -126,7 +126,7 @@ export const getVendorBySlug = cache(async (slug: string): Promise<VendorProfile
     supabase.from("services").select("id, title, description, price_type, price_amount, price_unit, lead_time, delivery_options, availability, attributes, image_url")
       .eq("vendor_id", v.id).eq("active", true).eq("moderation", "approved").order("sort").order("created_at"),
     supabase.from("vendor_media").select("id, url, caption").eq("vendor_id", v.id).eq("moderation", "approved").order("sort"),
-    supabase.from("vendor_updates").select("id, title, body, created_at").eq("vendor_id", v.id).eq("moderation", "approved").order("created_at", { ascending: false }).limit(5),
+    supabase.from("vendor_updates").select("id, title, body, created_at, image_urls, upvote_count").eq("vendor_id", v.id).eq("moderation", "approved").order("created_at", { ascending: false }).limit(5),
     supabase.from("reviews").select("id, author_name, rating, body, created_at, is_demo").eq("vendor_id", v.id).eq("status", "approved")
       .order("created_at", { ascending: false }).limit(200),
   ]);

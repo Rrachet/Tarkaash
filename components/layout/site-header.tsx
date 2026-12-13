@@ -11,6 +11,7 @@ import { HeaderShell } from "./header-shell";
 export const NAV = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Explore Services" },
+  { href: "/posts", label: "Posts" },
   { href: "/how-it-works", label: "How It Works" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

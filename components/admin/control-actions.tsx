@@ -179,16 +179,16 @@ export function VendorListingForm({ vendor, categories, readOnly }: {
         }, "Listing updated");
       }}>
         {error && <FormMessage>{error}</FormMessage>}
-        <Field label="Business name" name="name" required><Input name="name" defaultValue={vendor.name} maxLength={120} /></Field>
-        <Field label="Tagline" name="tagline"><Input name="tagline" defaultValue={vendor.tagline ?? ""} maxLength={160} /></Field>
+        <Field label="Business name" name="name" required><Input name="name" placeholder="e.g. Meera's Home Baking" defaultValue={vendor.name} maxLength={120} /></Field>
+        <Field label="Tagline" name="tagline"><Input name="tagline" placeholder="e.g. Eggless cakes and cookies, baked fresh to order" defaultValue={vendor.tagline ?? ""} maxLength={160} /></Field>
         <Field label="Category" name="category">
           <Select name="category" defaultValue={vendor.categoryId ?? ""}>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
         </Field>
-        <Field label="Locality" name="locality"><Input name="locality" defaultValue={vendor.locality ?? ""} maxLength={80} /></Field>
-        <Field label="Service area" name="serviceArea" hint="Comma separated"><Input name="serviceArea" defaultValue={vendor.serviceArea.join(", ")} /></Field>
-        <Field label="Description" name="description"><Textarea name="description" defaultValue={vendor.description ?? ""} maxLength={4000} className="min-h-28" /></Field>
+        <Field label="Locality" name="locality"><Input name="locality" placeholder="e.g. Kondapur" defaultValue={vendor.locality ?? ""} maxLength={80} /></Field>
+        <Field label="Service area" name="serviceArea" hint="Comma separated"><Input name="serviceArea" placeholder="e.g. Kondapur, Gachibowli, Madhapur" defaultValue={vendor.serviceArea.join(", ")} /></Field>
+        <Field label="Description" name="description"><Textarea name="description" placeholder="e.g. What the business offers, who runs it and what makes it special." defaultValue={vendor.description ?? ""} maxLength={4000} className="min-h-28" /></Field>
         <Button type="submit" loading={pending} className="w-full">Save listing</Button>
       </form>
     </section>

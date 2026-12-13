@@ -75,6 +75,25 @@ export type Database = {
           },
         ]
       }
+      assist_usage: {
+        Row: {
+          client: string
+          count: number
+          day: string
+        }
+        ComputedFields: never
+        Insert: {
+          client: string
+          count?: number
+          day?: string
+        }
+        Update: {
+          client?: string
+          count?: number
+          day?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -844,6 +863,33 @@ export type Database = {
           },
         ]
       }
+      post_upvotes: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_upvotes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_updates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           blocked_at: string | null
@@ -1262,37 +1308,58 @@ export type Database = {
       }
       vendor_updates: {
         Row: {
+          approval_due_at: string | null
           body: string | null
           created_at: string
           id: string
+          image_urls: string[]
           moderated_at: string | null
           moderated_by: string | null
           moderation: Database["public"]["Enums"]["moderation_status"]
           moderation_note: string | null
+          published_at: string | null
+          sla_overdue_at: string | null
+          sla_reminded_at: string | null
+          submitted_at: string | null
           title: string
+          upvote_count: number
           vendor_id: string
         }
         ComputedFields: never
         Insert: {
+          approval_due_at?: string | null
           body?: string | null
           created_at?: string
           id?: string
+          image_urls?: string[]
           moderated_at?: string | null
           moderated_by?: string | null
           moderation?: Database["public"]["Enums"]["moderation_status"]
           moderation_note?: string | null
+          published_at?: string | null
+          sla_overdue_at?: string | null
+          sla_reminded_at?: string | null
+          submitted_at?: string | null
           title: string
+          upvote_count?: number
           vendor_id: string
         }
         Update: {
+          approval_due_at?: string | null
           body?: string | null
           created_at?: string
           id?: string
+          image_urls?: string[]
           moderated_at?: string | null
           moderated_by?: string | null
           moderation?: Database["public"]["Enums"]["moderation_status"]
           moderation_note?: string | null
+          published_at?: string | null
+          sla_overdue_at?: string | null
+          sla_reminded_at?: string | null
+          submitted_at?: string | null
           title?: string
+          upvote_count?: number
           vendor_id?: string
         }
         Relationships: [
@@ -1608,6 +1675,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      assist_take: {
+        Args: { p_client: string; p_daily: number; p_per_client: number }
+        Returns: boolean
+      }
       boost_queue: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -1685,6 +1756,7 @@ export type Database = {
         Returns: undefined
       }
       order_contact: { Args: { p_order: string }; Returns: Json }
+      post_sla_sweep: { Args: Record<PropertyKey, never>; Returns: undefined }
       purge_rate_limits: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -1732,6 +1804,7 @@ export type Database = {
         Returns: undefined
       }
       submit_ticket: { Args: { p: Json }; Returns: Json }
+      toggle_post_upvote: { Args: { p_post: string }; Returns: Json }
       transition_order: {
         Args: {
           p_note?: string

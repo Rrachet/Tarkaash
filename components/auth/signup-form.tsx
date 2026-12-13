@@ -53,11 +53,11 @@ export function SignupForm({ next, google = false }: { next?: string; google?: b
         });
       }}>
         {error && <FormMessage>{error}</FormMessage>}
-        <Field label="Full name" name="name" required error={fe.name}><Input name="name" autoComplete="name" error={fe.name} /></Field>
-        <Field label="Email" name="email" required error={fe.email}><Input name="email" type="email" autoComplete="email" error={fe.email} /></Field>
-        <Field label="Mobile (optional)" name="phone"><Input name="phone" type="tel" autoComplete="tel" /></Field>
+        <Field label="Full name" name="name" required error={fe.name}><Input name="name" placeholder="e.g. Priya Sharma" autoComplete="name" error={fe.name} /></Field>
+        <Field label="Email" name="email" required error={fe.email}><Input name="email" placeholder="e.g. you@example.com" type="email" autoComplete="email" error={fe.email} /></Field>
+        <Field label="Mobile (optional)" name="phone"><Input name="phone" placeholder="e.g. 98765 43210" type="tel" autoComplete="tel" /></Field>
         <Field label="Password" name="password" required error={fe.password} hint="At least 10 characters.">
-          <PasswordInput name="password" autoComplete="new-password" error={fe.password} />
+          <PasswordInput name="password" placeholder="At least 10 characters" autoComplete="new-password" error={fe.password} />
         </Field>
         <Checkbox name="terms" error={fe.terms} label={<>I agree to the <Link href="/terms" className="font-semibold text-teal underline">terms</Link> and <Link href="/privacy" className="font-semibold text-teal underline">privacy notice</Link>.</>} />
         <Button type="submit" size="lg" loading={pending} className="w-full">Create account</Button>

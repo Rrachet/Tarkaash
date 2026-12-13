@@ -81,10 +81,10 @@ export function OrderActions({ orderId, status, role, agreedAmount, scheduledFor
             if (r.ok) { setEditOpen(false); toast("success", "Order details saved"); router.refresh(); } else { setError(r.error); setFe(r.fieldErrors ?? {}); }
           });
         }}>
-          <Field label="Agreed price (₹)" name="agreedAmount" error={fe.agreedAmount}><Input name="agreedAmount" type="number" min={0} step="1" defaultValue={agreedAmount ?? ""} error={fe.agreedAmount} /></Field>
+          <Field label="Agreed price (₹)" name="agreedAmount" error={fe.agreedAmount}><Input name="agreedAmount" placeholder="e.g. 1500" type="number" min={0} step="1" defaultValue={agreedAmount ?? ""} error={fe.agreedAmount} /></Field>
           <Field label="Scheduled for" name="scheduledFor"><Input name="scheduledFor" type="datetime-local" defaultValue={scheduledFor ? toLocal(scheduledFor) : ""} /></Field>
-          <Field label="Agreed scope" name="scope"><Textarea name="scope" defaultValue={scope ?? ""} className="min-h-20" /></Field>
-          <Field label="Internal notes" name="notes"><Textarea name="notes" defaultValue={notes ?? ""} className="min-h-20" /></Field>
+          <Field label="Agreed scope" name="scope"><Textarea name="scope" placeholder="e.g. 1 kg chocolate truffle cake with name, delivery to Kondapur" defaultValue={scope ?? ""} className="min-h-20" /></Field>
+          <Field label="Internal notes" name="notes"><Textarea name="notes" placeholder="Only you and Tarkkash see this, e.g. customer prefers a call after 6 PM" defaultValue={notes ?? ""} className="min-h-20" /></Field>
           <Button type="submit" className="w-full" loading={pending}>Save</Button>
         </form>
       </Dialog>
@@ -99,9 +99,9 @@ export function OrderActions({ orderId, status, role, agreedAmount, scheduledFor
             if (r.ok) { setPayOpen(false); toast("success", "Payment recorded"); router.refresh(); } else { setError(r.error); setFe(r.fieldErrors ?? {}); }
           });
         }}>
-          <Field label="Amount received (₹)" name="amount" error={fe.amount}><Input name="amount" type="number" min={1} defaultValue={agreedAmount ?? ""} error={fe.amount} /></Field>
+          <Field label="Amount received (₹)" name="amount" error={fe.amount}><Input name="amount" placeholder="e.g. 1500" type="number" min={1} defaultValue={agreedAmount ?? ""} error={fe.amount} /></Field>
           <Field label="Method" name="paymentMethod"><Select name="paymentMethod" defaultValue="upi"><option value="upi">UPI</option><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option></Select></Field>
-          <Field label="Transaction reference" name="reference" error={fe.reference} hint="Required for non-cash payments."><Input name="reference" error={fe.reference} /></Field>
+          <Field label="Transaction reference" name="reference" error={fe.reference} hint="Required for non-cash payments."><Input name="reference" placeholder="e.g. UPI ref 412345678901" error={fe.reference} /></Field>
           <Button type="submit" variant="gold" className="w-full" loading={pending}>Record payment</Button>
         </form>
       </Dialog>

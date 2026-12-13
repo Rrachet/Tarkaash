@@ -96,10 +96,10 @@ function ServiceDialog({ vendorId, service, onClose }: { vendorId: string; servi
       }}>
         {error && <FormMessage>{error}</FormMessage>}
         <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
-          <ImageUpload vendorId={vendorId} value={image} onChange={setImage} />
+          <ImageUpload vendorId={vendorId} value={image} onChange={setImage} label="Add a photo of this service" sample="This is your service photo" />
           <div className="space-y-4">
-            <Field label="Service title" name="title" required error={fe.title}><Input name="title" defaultValue={service?.title} error={fe.title} /></Field>
-            <Field label="Short description" name="description"><Textarea name="description" defaultValue={service?.description ?? ""} className="min-h-20" /></Field>
+            <Field label="Service title" name="title" required error={fe.title}><Input name="title" placeholder="e.g. Custom birthday cakes" defaultValue={service?.title} error={fe.title} /></Field>
+            <Field label="Short description" name="description"><Textarea name="description" placeholder="e.g. Eggless sponge with fresh cream, any flavour, name and message included." defaultValue={service?.description ?? ""} className="min-h-20" /></Field>
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -109,13 +109,13 @@ function ServiceDialog({ vendorId, service, onClose }: { vendorId: string; servi
             </Select>
           </Field>
           {priceType !== "quote" && <>
-            <Field label="Price (₹)" name="priceAmount" error={fe.priceAmount}><Input name="priceAmount" type="number" min={0} defaultValue={service?.price_amount ?? ""} error={fe.priceAmount} /></Field>
-            <Field label="Unit" name="priceUnit" hint="e.g. per kg, per person"><Input name="priceUnit" defaultValue={service?.price_unit ?? ""} /></Field>
+            <Field label="Price (₹)" name="priceAmount" error={fe.priceAmount}><Input name="priceAmount" placeholder="e.g. 900" type="number" min={0} defaultValue={service?.price_amount ?? ""} error={fe.priceAmount} /></Field>
+            <Field label="Unit" name="priceUnit" hint="e.g. per kg, per person"><Input name="priceUnit" placeholder="e.g. per kg" defaultValue={service?.price_unit ?? ""} /></Field>
           </>}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Lead time" name="leadTime" hint="e.g. Ready in 1 day"><Input name="leadTime" defaultValue={service?.lead_time ?? ""} /></Field>
-          <Field label="Availability" name="availability" hint="e.g. Weekends only"><Input name="availability" defaultValue={service?.availability ?? ""} /></Field>
+          <Field label="Lead time" name="leadTime" hint="e.g. Ready in 1 day"><Input name="leadTime" placeholder="e.g. Ready in 1 day" defaultValue={service?.lead_time ?? ""} /></Field>
+          <Field label="Availability" name="availability" hint="e.g. Weekends only"><Input name="availability" placeholder="e.g. Weekends only" defaultValue={service?.availability ?? ""} /></Field>
         </div>
         <fieldset>
           <legend className="text-sm font-semibold">How is it delivered?</legend>

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Clock, Truck, ChevronRight, CheckCircle2, MessageCircleHeart, Sparkles, ShieldCheck, Leaf, Users, Utensils, Plane, Megaphone } from "lucide-react";
 import type { PublicService } from "@/lib/data/public";
 import { DELIVERY_LABELS, priceLabel, sizedImage, timeAgo } from "@/lib/format";
@@ -20,7 +21,7 @@ type Props = {
   vendor: WorkspaceVendor;
   services: PublicService[];
   media: { id: string; url: string; caption: string | null }[];
-  updates: { id: string; title: string; body: string | null; created_at: string }[];
+  updates: { id: string; title: string; body: string | null; created_at: string; image_urls: string[]; upvote_count: number }[];
   reviews: { id: string; author_name: string; rating: number; body: string | null; created_at: string; is_demo: boolean }[];
   rating: { avg: number; count: number; distribution: number[] } | null;
   assist: { enabled: boolean; fee: number; label: string; approved: boolean };
@@ -168,10 +169,17 @@ function About({ vendor, updates }: { vendor: WorkspaceVendor; updates: Props["u
           <h3 className="flex items-center gap-2 text-xl font-semibold"><Megaphone className="size-5 text-gold-600" />Latest updates</h3>
           <ul className="mt-3 space-y-3">
             {updates.map((u) => (
-              <li key={u.id} className="rounded-2xl border border-line bg-white p-4">
-                <p className="font-semibold">{u.title}</p>
-                {u.body && <p className="mt-1 text-sm text-slate">{u.body}</p>}
-                <p className="mt-2 text-xs text-slate">{timeAgo(u.created_at)}</p>
+              <li key={u.id} className="relative flex gap-4 rounded-2xl border border-line bg-white p-4 transition hover:border-gold/50">
+                {u.image_urls[0] && (
+                  <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-cream-200">
+                    <Image src={sizedImage(u.image_urls[0], 200, 200)!} alt="" fill unoptimized className="object-cover" sizes="80px" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <Link href={`/posts/${u.id}`} className="font-semibold after:absolute after:inset-0 after:content-[''] hover:text-teal">{u.title}</Link>
+                  {u.body && <p className="mt-1 line-clamp-2 text-sm text-slate">{u.body}</p>}
+                  <p className="mt-2 text-xs text-slate">{timeAgo(u.created_at)} · {u.upvote_count} upvotes</p>
+                </div>
               </li>
             ))}
           </ul>

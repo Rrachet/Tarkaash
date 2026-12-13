@@ -48,21 +48,21 @@ export function ProfileEditor({ vendor, media }: { vendor: V; media: { id: strin
         {error && <FormMessage>{error}</FormMessage>}
         <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
           <div><p className="mb-1.5 text-sm font-semibold">Profile photo</p><ImageUpload vendorId={vendor.id} value={avatar} onChange={setAvatar} aspect="aspect-square" label="Logo / photo" /></div>
-          <div><p className="mb-1.5 text-sm font-semibold">Cover image</p><ImageUpload vendorId={vendor.id} value={cover} onChange={setCover} aspect="aspect-[16/7]" label="Wide cover photo" /></div>
+          <div><p className="mb-1.5 text-sm font-semibold">Cover image</p><ImageUpload vendorId={vendor.id} value={cover} onChange={setCover} aspect="aspect-[16/7]" label="Wide cover photo" sample="This is your cover: your shop, kitchen or best work" /></div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Business name" name="name" required error={fe.name}><Input name="name" defaultValue={vendor.name} error={fe.name} /></Field>
-          <Field label="Tagline" name="tagline"><Input name="tagline" defaultValue={vendor.tagline ?? ""} /></Field>
+          <Field label="Business name" name="name" required error={fe.name}><Input name="name" placeholder="e.g. Meera's Home Baking" defaultValue={vendor.name} error={fe.name} /></Field>
+          <Field label="Tagline" name="tagline"><Input name="tagline" placeholder="e.g. Eggless cakes and cookies, baked fresh to order" defaultValue={vendor.tagline ?? ""} /></Field>
         </div>
-        <Field label="About your business" name="description" hint="80+ characters improves your listing strength."><Textarea name="description" defaultValue={vendor.description ?? ""} /></Field>
+        <Field label="About your business" name="description" hint="80+ characters improves your listing strength."><Textarea name="description" placeholder="e.g. Tell customers who you are, what you make or do, how long you've done it and what makes you different." defaultValue={vendor.description ?? ""} /></Field>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Locality" name="locality" required error={fe.locality}><Input name="locality" defaultValue={vendor.locality ?? ""} error={fe.locality} /></Field>
-          <Field label="Years of experience" name="years"><Input name="years" type="number" min={0} defaultValue={vendor.years_experience ?? ""} /></Field>
-          <Field label="Languages" name="languages" hint="Comma separated"><Input name="languages" defaultValue={vendor.languages.join(", ")} /></Field>
+          <Field label="Locality" name="locality" required error={fe.locality}><Input name="locality" placeholder="e.g. Kondapur" defaultValue={vendor.locality ?? ""} error={fe.locality} /></Field>
+          <Field label="Years of experience" name="years"><Input name="years" placeholder="e.g. 5" type="number" min={0} defaultValue={vendor.years_experience ?? ""} /></Field>
+          <Field label="Languages" name="languages" hint="Comma separated"><Input name="languages" placeholder="e.g. English, Telugu, Hindi" defaultValue={vendor.languages.join(", ")} /></Field>
         </div>
-        <Field label="Service area" name="serviceArea" hint="Comma separated localities"><Input name="serviceArea" defaultValue={vendor.service_area.join(", ")} /></Field>
-        <Field label="Highlights" name="highlights" hint="Up to 8, comma separated, for example: Freshly baked, Eggless options"><Input name="highlights" defaultValue={vendor.highlights.join(", ")} /></Field>
-        <Field label="Key terms" name="keyTerms" hint="Notice period, delivery radius, advance payment…"><Textarea name="keyTerms" defaultValue={vendor.key_terms ?? ""} className="min-h-20" /></Field>
+        <Field label="Service area" name="serviceArea" hint="Comma separated localities"><Input name="serviceArea" placeholder="e.g. Kondapur, Gachibowli, Madhapur" defaultValue={vendor.service_area.join(", ")} /></Field>
+        <Field label="Highlights" name="highlights" hint="Up to 8, comma separated, for example: Freshly baked, Eggless options"><Input name="highlights" placeholder="e.g. Freshly baked, Eggless options, Same-day delivery" defaultValue={vendor.highlights.join(", ")} /></Field>
+        <Field label="Key terms" name="keyTerms" hint="Notice period, delivery radius, advance payment…"><Textarea name="keyTerms" placeholder="e.g. Order 2 days ahead. 50% advance. Free delivery within 5 km." defaultValue={vendor.key_terms ?? ""} className="min-h-20" /></Field>
         <Button type="submit" loading={pending}>Save profile</Button>
       </form>
 
