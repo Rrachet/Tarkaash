@@ -151,7 +151,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "finish", chapter: "outro", path: "/",
     title: "That's Tarkkash, end to end",
-    body: "Customers get one trusted point of contact. Providers get real enquiries without chasing them. Have a question? Ask Tarkkash below, any time.",
+    body: "Customers get one trusted point of contact. Providers get real enquiries without chasing them.",
   },
 ];
 

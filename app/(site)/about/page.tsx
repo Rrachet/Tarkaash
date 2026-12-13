@@ -22,7 +22,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHero eyebrow="Our story" title={<>Meet the Founders</>} image={HOME_IMAGES.aboutHero}>
-        <p className="font-display text-2xl text-white">Two different journeys. A shared belief that every skill and service deserves a bigger stage.</p>
+        <p className="font-display text-2xl text-white">Two founders, one aim: help skilled local people get found by more customers.</p>
         <p className="mt-3">Tarkkash was founded to help independent entrepreneurs get discovered and to make it easy for customers to find trusted local services, all in one place.</p>
       </PageHero>
 
@@ -83,8 +83,8 @@ export default function AboutPage() {
           <div className="relative max-w-2xl">
             <p className="eyebrow">Our vision</p>
             <h2 className="mt-3 text-4xl font-semibold sm:text-5xl">Har Hunar Ko Ek Pehchaan</h2>
-            <p className="mt-4 text-lg text-white/85">We believe every skill, service and small business has the potential to create value in someone&apos;s life. Tarkkash is our way of building a more connected, supportive and opportunity-rich community, one neighbourhood at a time.</p>
-            <ButtonLink href="/list-your-service" variant="gold" size="lg" className="mt-8">Be part of the journey <ArrowRight className="size-4" /></ButtonLink>
+            <p className="mt-4 text-lg text-white/85">Plenty of good home bakers, tutors and small service businesses in Hyderabad are hard to find online. Tarkkash lists them, checks them, and handles enquiries so customers and providers both know where they stand.</p>
+            <ButtonLink href="/list-your-service" variant="gold" size="lg" className="mt-8">List your business <ArrowRight className="size-4" /></ButtonLink>
           </div>
         </div>
       </section>

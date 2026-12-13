@@ -3,21 +3,18 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, MessageCircleQuestion, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Sparkles, X } from "lucide-react";
 import { TOUR_CHAPTERS, TOUR_STEPS, firstStepOf, type TourChapter } from "@/lib/content/tour";
 import { TourPreviewCard } from "@/components/tour/previews";
-import { AssistChat } from "@/components/tour/assist-chat";
 import { cn } from "@/lib/cn";
 
 const STORE = "tk-tour";
 
 type TourApi = {
   active: boolean;
-  chatEnabled: boolean;
   /** Start at the beginning, a chapter ("customer" | "vendor" | "team") or a step id. */
   start: (at?: string) => void;
   stop: () => void;
-  openChat: () => void;
 };
 
 const TourContext = createContext<TourApi | null>(null);
@@ -33,13 +30,11 @@ function resolveStart(at?: string): number {
   return i < 0 ? 0 : i;
 }
 
-export function TourProvider({ children, chatEnabled }: { children: React.ReactNode; chatEnabled: boolean }) {
+export function TourProvider({ children }: { children: React.ReactNode }) {
   const [index, setIndex] = useState<number | null>(null);
-  const [chatOpen, setChatOpen] = useState(false);
 
   const start = useCallback((at?: string) => setIndex(resolveStart(at)), []);
   const stop = useCallback(() => setIndex(null), []);
-  const openChat = useCallback(() => { if (chatEnabled) setChatOpen(true); }, [chatEnabled]);
 
   // Start from a shared link (/?tour=1, ?tour=vendor) or pick up a tour in progress after a refresh.
   useEffect(() => {
@@ -65,19 +60,15 @@ export function TourProvider({ children, chatEnabled }: { children: React.ReactN
     } catch { /* ignore */ }
   }, [index]);
 
-  const api: TourApi = { active: index !== null, chatEnabled, start, stop, openChat };
+  const api: TourApi = { active: index !== null, start, stop };
 
   return (
     <TourContext.Provider value={api}>
       {children}
       {index !== null && (
-        <TourOverlay key={index} index={index} onGo={setIndex} onClose={stop} chatEnabled={chatEnabled} onAsk={openChat} />
+        <TourOverlay key={index} index={index} onGo={setIndex} onClose={stop} />
       )}
-      <DemoGuidePill hidden={index !== null || chatOpen} />
-      {chatEnabled && (
-        <AssistChat open={chatOpen} onClose={() => setChatOpen(false)}
-          onShow={(stepId) => { setIndex(resolveStart(stepId)); }} />
-      )}
+      <DemoGuidePill hidden={index !== null} />
     </TourContext.Provider>
   );
 }
@@ -98,8 +89,8 @@ type Rect = { top: number; left: number; width: number; height: number };
 const PAD = 8;
 const CARD_W = 380;
 
-function TourOverlay({ index, onGo, onClose, chatEnabled, onAsk }: {
-  index: number; onGo: (i: number) => void; onClose: () => void; chatEnabled: boolean; onAsk: () => void;
+function TourOverlay({ index, onGo, onClose }: {
+  index: number; onGo: (i: number) => void; onClose: () => void;
 }) {
   const step = TOUR_STEPS[index]!;
   const pathname = usePathname();
@@ -264,12 +255,6 @@ function TourOverlay({ index, onGo, onClose, chatEnabled, onAsk }: {
             <ArrowLeft className="size-4" />Back
           </button>
           <div className="flex items-center gap-2">
-            {chatEnabled && (
-              <button type="button" onClick={onAsk}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold text-teal hover:bg-cream">
-                <MessageCircleQuestion className="size-4" />Ask
-              </button>
-            )}
             <button type="button" onClick={next}
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-teal-deep px-4 text-sm font-semibold text-white hover:bg-teal">
               {last ? "Finish" : "Next"}{!last && <ArrowRight className="size-4" />}
@@ -317,11 +302,6 @@ function DemoGuidePill({ hidden }: { hidden: boolean }) {
           {TOUR_CHAPTERS.map((c) => (
             <MenuItem key={c.id} onClick={() => { setOpen(false); tour.start(c.id); }}>{c.label}</MenuItem>
           ))}
-          {tour.chatEnabled && (
-            <MenuItem onClick={() => { setOpen(false); tour.openChat(); }}>
-              <span className="inline-flex items-center gap-1.5 text-teal"><MessageCircleQuestion className="size-4" />Ask Tarkkash a question</span>
-            </MenuItem>
-          )}
         </div>
       )}
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu"

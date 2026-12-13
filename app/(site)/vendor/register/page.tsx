@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Vendor registration", robots: PRIVAT
 const STEPS = [
   { icon: Store, title: "Tell us about your business", body: "A short form: who you are, what you do and where." },
   { icon: ShieldCheck, title: "We verify you", body: "The Tarkkash team checks your details and may call or WhatsApp you." },
-  { icon: CheckCircle2, title: "Approved within 2 hours", body: "Your vendor portal unlocks. Add services, prices and photos." },
+  { icon: CheckCircle2, title: "Approved within 2 hours", body: "You can then add your services, prices and photos." },
 ];
 
 export default async function VendorRegisterPage() {

@@ -30,7 +30,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   ];
   return (
     <>
-      <PageHero eyebrow="Contact us" title={<>Let&apos;s build a stronger local community together</>} image={HOME_IMAGES.contact}>
+      <PageHero eyebrow="Contact us" title={<>Run a local business? List it on Tarkkash</>} image={HOME_IMAGES.contact}>
         Have a question, suggestion or partnership idea? We&apos;d love to hear from you.
       </PageHero>
       <section className="container-page -mt-10 relative z-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>

@@ -21,7 +21,7 @@ export const FOUNDERS = [
     role: "Co-Founder",
     title: "PhD in Marketing and Strategy",
     photo: "/images/founders/ankita-mishra.jpg", // from client deck; replace with approved high-res photo
-    bio: "With over a decade of experience in business and academia, Ankita has a PhD in marketing and strategy and uses a research-backed approach to help companies understand consumer behaviour and improve their market positioning. She specialises in building customer-focused strategies that help brands clearly define their value, increase visibility, and find new ways to grow sustainably.",
+    bio: "Ankita has more than ten years of experience in business and academia and a PhD in marketing and strategy. Her work focuses on how customers make choices, and on helping businesses explain clearly what they offer and reach more of the right people.",
     strengths: ["Consumer Behaviour", "Brand & Growth Strategy", "Research to Real Solutions"],
   },
   {
@@ -29,7 +29,7 @@ export const FOUNDERS = [
     role: "Co-Founder",
     title: "Senior Project Manager",
     photo: "/images/founders/shailesh-srivastava.jpg", // from client deck; replace with approved high-res photo
-    bio: "With over 17 years of expertise in business consulting and project management, Shailesh leverages an execution-focused approach to advance the company's vision for a structured, scalable platform. His responsibilities encompass driving systematic planning, operational coordination, and the formulation of a sustainable business model.",
+    bio: "Shailesh has 17 years of experience in business consulting and project management. At Tarkkash he runs planning and day-to-day operations and is responsible for building a business model that can last.",
     strengths: ["Strategic Execution", "Operational Planning", "Scalable Business Models"],
   },
 ];

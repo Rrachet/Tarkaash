@@ -34,7 +34,7 @@ export default async function ListYourServicePage() {
           <div className="hero-seq">
             <p className="eyebrow">Vendor portal</p>
             <h1 style={{ "--d": "120ms" } as React.CSSProperties} className="mt-4 text-4xl font-semibold leading-tight sm:text-6xl">Grow your business <span className="text-shine">with Tarkkash</span></h1>
-            <p style={{ "--d": "240ms" } as React.CSSProperties} className="mt-5 max-w-xl text-lg text-white/80">Join a trusted community that connects your skills with real customers nearby. No upfront listing fee during the pilot.</p>
+            <p style={{ "--d": "240ms" } as React.CSSProperties} className="mt-5 max-w-xl text-lg text-white/80">Get enquiries from customers near you. No upfront listing fee during the pilot.</p>
             <ul style={{ "--d": "360ms" } as React.CSSProperties} className="mt-8 grid gap-4 sm:grid-cols-2">
               {[
                 { i: Users, t: "More customers", d: "Reach new and local customers" }, { i: TrendingUp, t: "Higher visibility", d: "Get discovered on Tarkkash" },

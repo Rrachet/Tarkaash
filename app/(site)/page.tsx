@@ -174,7 +174,7 @@ export default async function HomePage() {
         </div>
         <div data-reveal="right">
           <p className="eyebrow">Why choose Tarkkash</p>
-          <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">Trust, support and value, built into every enquiry</h2>
+          <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">What you get with every enquiry</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2" data-stagger>
             {[
               { icon: ShieldCheck, t: "Checked profiles", d: "Verification badges appear only after Tarkkash completes identity, area and quality checks." },
@@ -249,7 +249,7 @@ export default async function HomePage() {
             <div data-reveal>
               <p className="eyebrow">For providers</p>
               <h2 className="mt-3 text-3xl font-semibold sm:text-5xl">Grow your business <span className="text-gold">with Tarkkash</span></h2>
-              <p className="mt-4 max-w-xl text-white/80">Be part of a trusted community that connects your skills with real people and real opportunities. We bring the enquiries, you focus on your craft.</p>
+              <p className="mt-4 max-w-xl text-white/80">We send you enquiries from customers nearby and handle the back and forth. You do the work you&apos;re good at.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <ButtonLink href="/list-your-service" variant="gold" size="lg">List your service <ArrowRight className="size-4" /></ButtonLink>
                 <ButtonLink href="/login?next=/vendor" variant="light" size="lg">Vendor login</ButtonLink>

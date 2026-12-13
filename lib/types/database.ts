@@ -75,25 +75,6 @@ export type Database = {
           },
         ]
       }
-      assist_usage: {
-        Row: {
-          client: string
-          count: number
-          day: string
-        }
-        ComputedFields: never
-        Insert: {
-          client: string
-          count?: number
-          day?: string
-        }
-        Update: {
-          client?: string
-          count?: number
-          day?: string
-        }
-        Relationships: []
-      }
       audit_log: {
         Row: {
           action: string
@@ -1674,10 +1655,6 @@ export type Database = {
           p_ticket: string
         }
         Returns: undefined
-      }
-      assist_take: {
-        Args: { p_client: string; p_daily: number; p_per_client: number }
-        Returns: boolean
       }
       boost_queue: {
         Args: { p_from: string; p_to: string }

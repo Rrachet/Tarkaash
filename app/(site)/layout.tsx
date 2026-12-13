@@ -4,7 +4,7 @@ import { TourProvider } from "@/components/tour/tour";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <TourProvider chatEnabled={Boolean(process.env.ANTHROPIC_API_KEY)}>
+    <TourProvider>
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
