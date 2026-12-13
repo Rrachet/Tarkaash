@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Page not found | Tarkkash", robots: { index: false } };
+export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
 export default function NotFound() {
   return (
