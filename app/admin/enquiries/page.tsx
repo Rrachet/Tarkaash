@@ -22,18 +22,18 @@ export default async function EnquiryQueue({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageTitle title="Enquiry queue" actions={
-        <form action="/admin/enquiries" className="relative">
-          <input type="hidden" name="tab" value="all" />
+        <form action="/admin/enquiries" role="search" className="relative">
+          <input type="hidden" name="tab" value={sp.q ? tab : "all"} />
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate" />
-          <input name="q" defaultValue={sp.q} placeholder="Find by reference (TK-…)" aria-label="Search by reference" className="h-10 w-64 rounded-full border border-line bg-white pl-9 pr-4 text-sm" />
+          <input name="q" defaultValue={sp.q} placeholder="Reference, customer, phone or request" aria-label="Search enquiries" className="h-10 w-full sm:w-72 rounded-full border border-line bg-white pl-9 pr-4 text-sm" />
         </form>
       }>Every customer enquiry lands here first. Assign it to the right provider and track it to closure.</PageTitle>
       <div className="mb-5 flex gap-2 overflow-x-auto scrollbar-none">
         {Object.entries(ENQUIRY_TABS).map(([k, t]) => (
-          <Link key={k} href={`/admin/enquiries?tab=${k}`} className={cn("inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold", tab === k ? "border-teal bg-teal text-white" : "border-line bg-white")}>{t.label}</Link>
+          <Link key={k} href={`/admin/enquiries?tab=${k}${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ""}`} className={cn("inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold", tab === k ? "border-teal bg-teal text-white" : "border-line bg-white")}>{t.label}</Link>
         ))}
       </div>
-      {rows.length === 0 ? <EmptyState title={tab === "new" ? "Queue is clear" : "Nothing here"}>{tab === "new" ? "New enquiries will appear here the moment customers submit them." : "No enquiries match this view."}</EmptyState> : (
+      {rows.length === 0 ? <EmptyState title={tab === "new" ? "Queue is clear" : "Nothing here"}>{sp.q ? <>Nothing matches “{sp.q}” here. <Link href={`/admin/enquiries?tab=${tab}`} className="font-semibold text-teal hover:underline">Clear search</Link></> : tab === "new" ? "New enquiries will appear here the moment customers submit them." : "No enquiries match this view."}</EmptyState> : (
         <div className="card overflow-hidden">
           <ul className="divide-y divide-line">
             {rows.map((e) => (
@@ -55,8 +55,8 @@ export default async function EnquiryQueue({ searchParams }: { searchParams: Pro
             <div className="flex items-center justify-between border-t border-line px-5 py-3 text-sm">
               <span className="text-slate">Page {page} of {pages} · {total} enquiries</span>
               <div className="flex gap-2">
-                {page > 1 && <Link href={`/admin/enquiries?tab=${tab}&page=${page - 1}`} className="rounded-full border border-line px-3 py-1.5 font-semibold">Previous</Link>}
-                {page < pages && <Link href={`/admin/enquiries?tab=${tab}&page=${page + 1}`} className="rounded-full border border-line px-3 py-1.5 font-semibold">Next</Link>}
+                {page > 1 && <Link href={`/admin/enquiries?tab=${tab}&page=${page - 1}${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ""}`} className="rounded-full border border-line px-3 py-1.5 font-semibold">Previous</Link>}
+                {page < pages && <Link href={`/admin/enquiries?tab=${tab}&page=${page + 1}${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ""}`} className="rounded-full border border-line px-3 py-1.5 font-semibold">Next</Link>}
               </div>
             </div>
           )}

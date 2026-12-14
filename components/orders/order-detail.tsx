@@ -5,6 +5,7 @@ import { formatDate, formatDateTime, formatINR, formatSchedule, priceLabel } fro
 import { StatusBadge } from "@/components/ui/badge";
 import { OrderStepper } from "./order-stepper";
 import { OrderActions, ContactReveal } from "./order-actions";
+import { PaymentReviewButtons } from "@/components/admin/small-actions";
 
 type Detail = NonNullable<Awaited<ReturnType<typeof import("@/lib/data/vendor").getVendorOrder>>>;
 
@@ -13,7 +14,7 @@ const DETAIL_LABELS: Record<string, string> = {
   fulfilment: "Delivery / pickup", occasion: "Occasion", dietary: "Dietary",
 };
 
-export function OrderDetailView({ data, role, backHref }: { data: Detail; role: "vendor" | "admin"; backHref: string }) {
+export function OrderDetailView({ data, role, backHref, readOnly }: { data: Detail; role: "vendor" | "admin"; backHref: string; readOnly?: boolean }) {
   const { order, history, payments } = data;
   const e = order.enquiries;
   const details = Object.entries((e?.details ?? {}) as Record<string, string | number>);
@@ -69,7 +70,8 @@ export function OrderDetailView({ data, role, backHref }: { data: Detail; role: 
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                     <span className="font-semibold">{formatINR(p.amount)} <span className="font-normal uppercase text-slate">· {p.method.replace("_", " ")}</span></span>
                     <span className="font-mono text-xs text-slate">{p.transaction_ref ?? "N/A"}</span>
-                    <span className="text-xs text-slate">{formatDateTime(p.created_at)} · <span className={p.status === "verified" ? "font-semibold text-success" : ""}>{p.status}</span></span>
+                    <span className="text-xs text-slate">{formatDateTime(p.created_at)} · <span className={p.status === "verified" ? "font-semibold text-success" : p.status === "rejected" ? "font-semibold text-danger" : ""}>{p.status === "recorded" ? "awaiting Tarkkash check" : p.status}</span></span>
+                    {role === "admin" && p.status === "recorded" && <PaymentReviewButtons id={p.id} readOnly={readOnly} />}
                   </li>
                 ))}
               </ul>

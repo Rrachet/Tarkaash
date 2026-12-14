@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Eye, Users, Inbox, CheckCircle2, Heart, BellRing, IndianRupee, Timer, ArrowRight, AlertCircle, Sparkles } from "lucide-react";
+import { Eye, Users, Inbox, CheckCircle2, Heart, BellRing, IndianRupee, Timer, ArrowRight, Sparkles, CalendarClock, Wallet, Ban, Bell, Megaphone, Package } from "lucide-react";
 import { requireVendor } from "@/lib/auth";
 import { PageTour } from "@/components/tour/tour";
 import { getVendorMetrics } from "@/lib/analytics";
-import { getVendorOrders } from "@/lib/data/vendor";
+import { getVendorAttention, getVendorOrders } from "@/lib/data/vendor";
+import { AttentionList, type AttentionItem } from "@/components/portal/attention-list";
 import { resolveRange } from "@/lib/dates";
 import { formatDuration, formatINR, formatNumber, formatPercent, timeAgo } from "@/lib/format";
 import { ORDER_STATUS } from "@/lib/status";
@@ -22,7 +23,24 @@ export default async function VendorDashboard({ searchParams }: { searchParams: 
   const sp = await searchParams;
   const range = resolveRange(sp);
   const preset = sp.range && ["7d", "30d", "90d"].includes(sp.range) ? sp.range : "30d";
-  const [m, recent] = await Promise.all([getVendorMetrics(vendorId, range.from, range.to), getVendorOrders(vendorId, "all", 1, 6)]);
+  const [m, recent, a] = await Promise.all([getVendorMetrics(vendorId, range.from, range.to), getVendorOrders(vendorId, "all", 1, 6), getVendorAttention(vendorId)]);
+  const todo: AttentionItem[] = a ? [
+    { key: "new", count: a.new_orders, title: a.new_orders === 1 ? "new order needs your reply" : "new orders need your reply",
+      detail: a.new_overdue ? `${a.new_overdue} waiting over 2 hours` : a.oldest_new ? `Oldest arrived ${timeAgo(a.oldest_new)}` : undefined,
+      href: "/vendor/orders?filter=new", tone: a.new_overdue ? "urgent" : "normal", icon: <Inbox className="size-5" /> },
+    { key: "upcoming", count: a.upcoming, title: a.upcoming === 1 ? "booking in the next 48 hours" : "bookings in the next 48 hours",
+      detail: "Check the date, time and details", href: "/vendor/orders?filter=active", tone: "info", icon: <CalendarClock className="size-5" /> },
+    { key: "unpaid", count: a.unpaid, title: a.unpaid === 1 ? "completed order without a payment" : "completed orders without a payment",
+      detail: "Record the payment to close it out", href: "/vendor/orders?filter=active", icon: <Wallet className="size-5" /> },
+    { key: "rejected", count: a.rejected_payments, title: a.rejected_payments === 1 ? "payment was not accepted" : "payments were not accepted",
+      detail: "Tarkkash could not verify it. Record it again with the right reference", href: "/vendor/orders?filter=active", tone: "urgent", icon: <Ban className="size-5" /> },
+    { key: "services", count: a.pending_services, title: a.pending_services === 1 ? "service awaiting approval" : "services awaiting approval",
+      detail: "Tarkkash reviews new services before they go live", href: "/vendor/services", tone: "info", icon: <Package className="size-5" /> },
+    { key: "posts", count: a.pending_posts, title: a.pending_posts === 1 ? "post awaiting approval" : "posts awaiting approval",
+      detail: "Usually approved within 30 minutes", href: "/vendor/posts", tone: "info", icon: <Megaphone className="size-5" /> },
+    { key: "unread", count: a.unread, title: a.unread === 1 ? "unread notification" : "unread notifications",
+      href: "/vendor/notifications", tone: "info", icon: <Bell className="size-5" /> },
+  ] : [];
 
   const sourceData = m.sources.map((s) => ({ name: s.source, value: s.count }));
   const topServices = m.top_services.slice(0, 5);
@@ -39,13 +57,7 @@ export default async function VendorDashboard({ searchParams }: { searchParams: 
         See how your business is performing on Tarkkash for {range.label.toLowerCase()}.
       </PageTitle>
 
-      {m.pending_response > 0 && (
-        <Link href="/vendor/orders?filter=new" className="mb-6 flex items-center gap-4 rounded-2xl border border-gold/50 bg-gold-pale/60 p-4 transition hover:bg-gold-pale">
-          <span className="flex size-11 items-center justify-center rounded-xl bg-gold text-teal-deep"><AlertCircle className="size-5" /></span>
-          <div className="flex-1"><p className="font-semibold">{m.pending_response} new {m.pending_response === 1 ? "enquiry needs" : "enquiries need"} your response</p><p className="text-sm text-ink/70">Quick responses improve your visibility on Tarkkash.</p></div>
-          <ArrowRight className="size-5 text-teal" />
-        </Link>
-      )}
+      <AttentionList title="Needs your attention" items={todo} allClear="You're all caught up. New orders will show up here the moment Tarkkash assigns them." />
 
       <PageTour tourKey="vendor" autoStart={!toursSeen.includes("vendor")} />
       <div data-tour="vendor-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">

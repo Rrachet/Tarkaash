@@ -8,15 +8,17 @@ import { FaqSection } from "@/components/marketing/faq";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CATEGORY_SEO, LOCALITY_PAGES } from "@/lib/content/seo";
 import { abs, breadcrumbLd, itemListLd, pageMeta } from "@/lib/seo";
+import { isFilteredView } from "@/lib/explore";
 
 type Params = Promise<{ category: string }>;
-type SP = Promise<{ q?: string; locality?: string; sort?: string }>;
+type SP = Promise<{ q?: string; locality?: string; sort?: string; verified?: string; page?: string }>;
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: SP }): Promise<Metadata> {
   const { category } = await params;
   const seo = CATEGORY_SEO[category];
   if (!seo) return { title: "Category not found" };
-  return pageMeta({ title: seo.title, description: seo.description, path: `/services/${category}`, keywords: seo.keywords });
+  const meta = pageMeta({ title: seo.title, description: seo.description, path: `/services/${category}`, keywords: seo.keywords });
+  return isFilteredView(await searchParams) ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
 export default async function CategoryPage({ params, searchParams }: { params: Params; searchParams: SP }) {

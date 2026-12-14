@@ -23,3 +23,8 @@ export function resolveRange(params: { range?: string; from?: string; to?: strin
   const to = todayIST(now);
   return { from: addDays(to, -(RANGE_PRESETS[preset] - 1)), to, label: `Last ${RANGE_PRESETS[preset]} days` };
 }
+
+/** True when an ISO timestamp is more than `hours` hours in the past. */
+export function olderThan(iso: string, hours: number, now: number = Date.now()): boolean {
+  return now - new Date(iso).getTime() > hours * 3600 * 1000;
+}

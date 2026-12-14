@@ -68,7 +68,7 @@ export default async function EnquiryDetailPage({ params }: { params: Promise<{ 
                   <span className={`absolute -left-[31px] top-1 size-3.5 rounded-full border-2 border-white ${ev.action === "returned" ? "bg-danger" : ev.action === "note" ? "bg-gold" : "bg-teal"}`} />
                   <p className="text-sm font-semibold">{ACTION_LABEL[ev.action] ?? ev.action}{ev.vendors?.name && ev.action !== "created" ? <span className="font-normal text-slate"> · {ev.vendors.name}</span> : null}</p>
                   {ev.note && <p className="text-sm text-ink/80">{ev.note}</p>}
-                  <p className="flex items-center gap-1 text-xs text-slate"><Clock className="size-3" />{formatDateTime(ev.created_at)}</p>
+                  <p className="flex items-center gap-1 text-xs text-slate"><Clock className="size-3" />{formatDateTime(ev.created_at)}{ev.actorName && <> · by {ev.actorName}</>}</p>
                 </li>
               ))}
             </ol>

@@ -3,14 +3,24 @@ import { z } from "zod";
 const phoneRe = /^\+?[0-9]{10,13}$/;
 const cleanPhone = (v: string) => v.replace(/[^0-9+]/g, "");
 
+/** Normalise Indian mobile numbers to +91XXXXXXXXXX; other numbers keep their digits and leading +. */
+export function normalisePhone(v: string): string {
+  const cleaned = cleanPhone(v);
+  const digits = cleaned.replace(/\D/g, "");
+  if (/^[6-9]\d{9}$/.test(digits)) return `+91${digits}`;
+  if (/^0[6-9]\d{9}$/.test(digits)) return `+91${digits.slice(1)}`;
+  if (/^91[6-9]\d{9}$/.test(digits)) return `+${digits}`;
+  return cleaned;
+}
+
 const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v ? v : undefined));
 
 const phone = z
   .string()
   .optional()
-  .transform((v) => (v ? cleanPhone(v) : undefined))
-  .refine((v) => !v || phoneRe.test(v), "Please enter a valid 10-digit phone number.");
+  .transform((v) => (v && v.trim() ? normalisePhone(v) : undefined))
+  .refine((v) => !v || phoneRe.test(v), "Please enter a valid 10-digit mobile number.");
 
 const email = z
   .string()
@@ -72,7 +82,7 @@ export const HELP_OPTIONS = ["visibility", "enquiries", "promotions", "online_pr
 export const vendorApplicationSchema = z.object({
   businessName: z.string().trim().min(2, "Please enter your business or brand name.").max(120),
   fullName: z.string().trim().min(2, "Please enter your name.").max(120),
-  phone: z.string().trim().min(1, "Please add a phone / WhatsApp number.").transform(cleanPhone)
+  phone: z.string().trim().min(1, "Please add a phone / WhatsApp number.").transform(normalisePhone)
     .refine((v) => phoneRe.test(v), "Please enter a valid 10-digit phone number."),
   categoryId: uuid,
   city: z.string().trim().min(2, "Please enter your city.").max(60).default("Hyderabad"),

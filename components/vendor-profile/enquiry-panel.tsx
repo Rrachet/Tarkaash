@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Send, ShieldCheck, Gift, CheckCircle2, Copy, Info, PhoneOff, Route, ClipboardList } from "lucide-react";
+import { Send, ShieldCheck, Gift, CheckCircle2, Copy, Info, PhoneOff, Route, ClipboardList, ChevronDown } from "lucide-react";
 import { submitEnquiry } from "@/lib/actions/public";
 import type { PublicService } from "@/lib/data/public";
 import { priceLabel, formatINR } from "@/lib/format";
@@ -25,6 +25,27 @@ type Props = {
 
 type Errors = Record<string, string>;
 
+const CONTACT_KEY = "tk:contact";
+type SavedContact = { name?: string; phone?: string; email?: string };
+
+function readContact(): SavedContact | null {
+  try {
+    const raw = window.localStorage.getItem(CONTACT_KEY);
+    return raw ? (JSON.parse(raw) as SavedContact) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeContact(c: SavedContact | null) {
+  try {
+    if (c) window.localStorage.setItem(CONTACT_KEY, JSON.stringify(c));
+    else window.localStorage.removeItem(CONTACT_KEY);
+  } catch {
+    /* storage unavailable: nothing to remember */
+  }
+}
+
 function todayIST() {
   return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
 }
@@ -41,6 +62,15 @@ export function EnquiryPanel({ vendor, services, selectedId, onSelect, assist, v
   const selected = useMemo(() => services.find((s) => s.id === selectedId), [services, selectedId]);
   const cat = vendor.categorySlug;
   const successRef = useRef<HTMLDivElement>(null);
+  const [saved, setSaved] = useState<SavedContact | null>(null);
+  const [remember, setRemember] = useState(true);
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => {
+    // Guests get their last-used contact details back; signed-in customers already have theirs.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
+    if (!viewer) setSaved(readContact());
+  }, [viewer]);
+  const showMore = moreOpen || !!selected || !!errors.preferredDate;
   useEffect(() => {
     if (done) successRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [done]);
@@ -83,6 +113,7 @@ export function EnquiryPanel({ vendor, services, selectedId, onSelect, assist, v
         sessionId: getSessionId(),
       });
       if (res.ok) {
+        if (!viewer) writeContact(remember ? { name: get("name"), phone: get("phone"), email: get("email") } : null);
         setDone(res.data);
         router.push(`/enquiry/${encodeURIComponent(res.data.refCode)}`);
       } else {
@@ -151,17 +182,33 @@ export function EnquiryPanel({ vendor, services, selectedId, onSelect, assist, v
             </Select>
           </Field>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            <Field label="Your name" name="name" required error={errors.name}>
-              <Input name="name" autoComplete="name" defaultValue={viewer?.name ?? ""} error={errors.name} placeholder="Full name" />
-            </Field>
-            <Field label="Mobile number" name="phone" error={errors.phone}>
-              <Input name="phone" type="tel" inputMode="tel" autoComplete="tel" error={errors.phone} placeholder="10-digit mobile" />
+          <div key={saved ? "saved" : "blank"} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <Field label="Your name" name="name" required error={errors.name}>
+                <Input name="name" autoComplete="name" defaultValue={viewer?.name ?? saved?.name ?? ""} error={errors.name} placeholder="Full name" />
+              </Field>
+              <Field label="Mobile / WhatsApp" name="phone" error={errors.phone} hint="10-digit Indian mobile, +91 added for you.">
+                <Input name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={saved?.phone ?? ""} error={errors.phone} placeholder="98765 43210" />
+              </Field>
+            </div>
+            <Field label="Email" name="email" error={errors.email} hint="A phone number or email is enough. Both is best.">
+              <Input name="email" type="email" autoComplete="email" defaultValue={viewer?.email ?? saved?.email ?? ""} error={errors.email} placeholder="you@example.com" />
             </Field>
           </div>
-          <Field label="Email" name="email" error={errors.email} hint="Add a phone number or email (or both).">
-            <Input name="email" type="email" autoComplete="email" defaultValue={viewer?.email ?? ""} error={errors.email} placeholder="you@example.com" />
+
+          <Field label="What do you need?" name="request" required error={errors.request}>
+            <Textarea name="request" value={request} onChange={(e) => setRequest(e.target.value)} maxLength={2000} error={errors.request}
+              placeholder={cat === "food-baking" ? "Flavour, design, size, message on cake…" : cat === "travel-tours" ? "Destination ideas, budget, hotel preferences…" : "Tell us about your requirement…"} />
+            <p className="flex justify-between text-xs text-slate"><span>At least 10 characters</span><span>{request.length}/2000</span></p>
           </Field>
+
+          <div className="rounded-2xl border border-line">
+            <button type="button" aria-expanded={showMore} aria-controls="enquiry-more" onClick={() => setMoreOpen(!showMore)}
+              className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left text-sm font-semibold text-ink">
+              <span>Date, time and area <span className="font-normal text-slate">(optional, helps us confirm faster)</span></span>
+              <ChevronDown className={cn("size-4 shrink-0 text-slate transition-transform", showMore && "rotate-180")} aria-hidden />
+            </button>
+            <div id="enquiry-more" hidden={!showMore} className="space-y-4 border-t border-line p-4">
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             <Field label={cat === "travel-tours" ? "Travel date" : "Preferred date"} name="preferred_date" error={errors.preferredDate}>
@@ -184,12 +231,8 @@ export function EnquiryPanel({ vendor, services, selectedId, onSelect, assist, v
               <option>Other</option>
             </Select>
           </Field>
-
-          <Field label="Order details / special requirements" name="request" required error={errors.request}>
-            <Textarea name="request" value={request} onChange={(e) => setRequest(e.target.value)} maxLength={2000} error={errors.request}
-              placeholder={cat === "food-baking" ? "Flavour, design, size, message on cake…" : cat === "travel-tours" ? "Destination ideas, budget, hotel preferences…" : "Tell us about your requirement…"} />
-            <p className="text-right text-xs text-slate">{request.length}/2000</p>
-          </Field>
+            </div>
+          </div>
 
           {assist.enabled && (
             <label className={cn("block cursor-pointer rounded-2xl border-2 p-4 transition", assistOn ? "border-gold bg-gold-pale/40" : "border-line bg-cream/60 hover:border-gold/50")}>
@@ -204,6 +247,13 @@ export function EnquiryPanel({ vendor, services, selectedId, onSelect, assist, v
                   <p className="mt-1 text-sm text-slate">Priority coordination, order detail confirmation and follow-up support until resolution. Charged only if the order goes ahead; provider price is separate.</p>
                 </div>
               </div>
+            </label>
+          )}
+
+          {!viewer && (
+            <label className="flex items-center gap-2 text-sm text-slate">
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-teal" />
+              Remember my contact details on this device
             </label>
           )}
 

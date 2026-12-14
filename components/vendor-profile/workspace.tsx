@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Clock, Truck, ChevronRight, CheckCircle2, MessageCircleHeart, Sparkles, ShieldCheck, Leaf, Users, Utensils, Plane, Megaphone } from "lucide-react";
@@ -32,6 +32,15 @@ type Props = {
 export function VendorWorkspace({ vendor, services, media, updates, reviews, rating, assist, viewer, initialServiceId }: Props) {
   const [selected, setSelected] = useState<string | undefined>(services.some((s) => s.id === initialServiceId) ? initialServiceId : undefined);
   const panelRef = useRef<HTMLDivElement>(null);
+  const [panelVisible, setPanelVisible] = useState(false);
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setPanelVisible(e.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const selectedTitle = services.find((s) => s.id === selected)?.title;
 
   const choose = (id: string) => {
     setSelected(id);
@@ -78,13 +87,13 @@ export function VendorWorkspace({ vendor, services, media, updates, reviews, rat
         <Tabs items={tabs} sticky />
         <SupportLocal name={vendor.name} />
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 backdrop-blur lg:hidden">
-        <button type="button" onClick={() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          className="flex h-12 w-full items-center justify-center rounded-full bg-teal font-semibold text-white shadow-[var(--shadow-lift)]">
-          Enquire through Tarkkash
+      <div aria-hidden={panelVisible} className={cn("fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-300 lg:hidden", panelVisible && "pointer-events-none translate-y-full")}>
+        <button type="button" tabIndex={panelVisible ? -1 : 0} onClick={() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          className="flex h-12 w-full items-center justify-center gap-1 truncate rounded-full bg-teal px-4 font-semibold text-white shadow-[var(--shadow-lift)]">
+          {selectedTitle ? <>Enquire about <span className="truncate">{selectedTitle}</span></> : "Enquire through Tarkkash"}
         </button>
       </div>
-      <aside ref={panelRef} className="scroll-mt-24 pb-20 lg:sticky lg:top-24 lg:self-start lg:pb-0">
+      <aside ref={panelRef} className="scroll-mt-24 pb-6 lg:sticky lg:top-24 lg:self-start lg:pb-0">
         <EnquiryPanel vendor={vendor} services={services} selectedId={selected} onSelect={setSelected} assist={assist} viewer={viewer} />
       </aside>
     </div>

@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { sortCards } from "@/lib/explore";
+
 
 export type Category = { id: string; slug: string; name: string; icon: string; description: string | null };
 
@@ -19,7 +21,31 @@ export type VendorCardData = {
   rating: { avg: number; count: number } | null;
   fromPrice: number | null;
   serviceTitles: string[];
+  /** Median minutes to first response; only set when based on enough real orders. */
+  responseMinutes: number | null;
+  completedOrders: number;
 };
+
+export type VendorStats = { responseMinutes: number | null; responseSample: number; completedOrders: number; memberSince: string | null };
+
+/** Smallest sample before a response time is shown publicly. */
+export const MIN_RESPONSE_SAMPLE = 5;
+
+export async function vendorStats(vendorIds: string[]): Promise<Map<string, VendorStats>> {
+  const map = new Map<string, VendorStats>();
+  if (!vendorIds.length) return map;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("public_vendor_stats", { p_ids: vendorIds.slice(0, 200) });
+  for (const r of (data ?? []) as { vendor_id: string; response_minutes: number | string | null; response_sample: number; completed_orders: number; member_since: string | null }[]) {
+    map.set(r.vendor_id, {
+      responseMinutes: r.response_minutes === null ? null : Number(r.response_minutes),
+      responseSample: r.response_sample,
+      completedOrders: r.completed_orders,
+      memberSince: r.member_since,
+    });
+  }
+  return map;
+}
 
 export type PublicService = {
   id: string; title: string; description: string | null; price_type: string; price_amount: number | null; price_unit: string | null;
@@ -53,21 +79,26 @@ async function ratingsFor(vendorIds: string[]): Promise<Map<string, { avg: numbe
   return map;
 }
 
-function toCard(v: VendorRow, ratings: Map<string, { avg: number; count: number }>): VendorCardData {
+function toCard(v: VendorRow, ratings: Map<string, { avg: number; count: number }>, stats: Map<string, VendorStats>): VendorCardData {
+  const st = stats.get(v.id);
   const active = v.services.filter((s) => s.active && s.moderation === "approved");
   const prices = active.map((s) => s.price_amount).filter((p): p is number => p !== null);
   return {
     id: v.id, slug: v.slug, name: v.name, tagline: v.tagline, locality: v.locality, city: v.city, avatar_url: v.avatar_url,
     cover_url: v.cover_url, verification: v.verification, is_demo: v.is_demo, category: v.categories,
     rating: ratings.get(v.id) ?? null, fromPrice: prices.length ? Math.min(...prices) : null, serviceTitles: active.map((s) => s.title),
+    responseMinutes: st && st.responseSample >= MIN_RESPONSE_SAMPLE ? st.responseMinutes : null,
+    completedOrders: st?.completedOrders ?? 0,
   };
 }
 
 const VENDOR_SELECT =
   "id, slug, name, tagline, locality, city, avatar_url, cover_url, verification, is_demo, description, service_area, categories:primary_category_id(slug, name, icon), services(title, description, price_amount, price_type, active, moderation)";
 
-/** Search active providers by keyword (name, tagline, description, services), category and locality. */
-export async function searchVendors(params: { q?: string; category?: string; locality?: string; sort?: string }): Promise<VendorCardData[]> {
+export type SearchParams = { q?: string; category?: string; locality?: string; sort?: string; verified?: string };
+
+/** Search active providers by keyword (name, tagline, description, services), category, locality and verification. */
+export async function searchVendors(params: SearchParams): Promise<VendorCardData[]> {
   const supabase = await createClient();
   let query = supabase.from("vendors").select(VENDOR_SELECT).eq("status", "active");
   if (params.category) {
@@ -75,6 +106,7 @@ export async function searchVendors(params: { q?: string; category?: string; loc
     if (!cat) return [];
     query = query.eq("primary_category_id", cat.id);
   }
+  if (params.verified === "1") query = query.eq("verification", "verified");
   const { data } = await query.order("created_at");
   let rows = (data ?? []) as unknown as VendorRow[];
 
@@ -91,12 +123,9 @@ export async function searchVendors(params: { q?: string; category?: string; loc
   if (loc) {
     rows = rows.filter((v) => [v.locality, v.city, ...v.service_area].join(" ").toLowerCase().includes(loc));
   }
-  const ratings = await ratingsFor(rows.map((r) => r.id));
-  const cards = rows.map((r) => toCard(r, ratings));
-  if (params.sort === "rating") cards.sort((a, b) => (b.rating?.avg ?? 0) - (a.rating?.avg ?? 0));
-  else if (params.sort === "price") cards.sort((a, b) => (a.fromPrice ?? Infinity) - (b.fromPrice ?? Infinity));
-  else cards.sort((a, b) => Number(b.verification === "verified") - Number(a.verification === "verified") || (b.rating?.count ?? 0) - (a.rating?.count ?? 0));
-  return cards;
+  const ids = rows.map((r) => r.id);
+  const [ratings, stats] = await Promise.all([ratingsFor(ids), vendorStats(ids)]);
+  return sortCards(rows.map((r) => toCard(r, ratings, stats)), params.sort);
 }
 
 export const getFeaturedVendors = cache(async (limit = 8): Promise<VendorCardData[]> => {
@@ -114,6 +143,7 @@ export type VendorProfile = {
   updates: { id: string; title: string; body: string | null; created_at: string; image_urls: string[]; upvote_count: number }[];
   reviews: { id: string; author_name: string; rating: number; body: string | null; created_at: string; is_demo: boolean }[];
   rating: { avg: number; count: number; distribution: number[] } | null;
+  stats: VendorStats | null;
 };
 
 export const getVendorBySlug = cache(async (slug: string): Promise<VendorProfile | null> => {
@@ -122,18 +152,20 @@ export const getVendorBySlug = cache(async (slug: string): Promise<VendorProfile
     .select("id, slug, name, tagline, description, locality, city, service_area, avatar_url, cover_url, years_experience, languages, highlights, key_terms, verification, verified_at, is_demo, status, category:primary_category_id(id, slug, name, icon)")
     .eq("slug", slug).maybeSingle();
   if (!v) return null;
-  const [services, media, updates, reviews] = await Promise.all([
+  const [services, media, updates, reviews, stats] = await Promise.all([
     supabase.from("services").select("id, title, description, price_type, price_amount, price_unit, lead_time, delivery_options, availability, attributes, image_url")
       .eq("vendor_id", v.id).eq("active", true).eq("moderation", "approved").order("sort").order("created_at"),
     supabase.from("vendor_media").select("id, url, caption").eq("vendor_id", v.id).eq("moderation", "approved").order("sort"),
     supabase.from("vendor_updates").select("id, title, body, created_at, image_urls, upvote_count").eq("vendor_id", v.id).eq("moderation", "approved").order("created_at", { ascending: false }).limit(5),
     supabase.from("reviews").select("id, author_name, rating, body, created_at, is_demo").eq("vendor_id", v.id).eq("status", "approved")
       .order("created_at", { ascending: false }).limit(200),
+    vendorStats([v.id]),
   ]);
   const revs = reviews.data ?? [];
   const distribution = [5, 4, 3, 2, 1].map((star) => revs.filter((r) => r.rating === star).length);
   return {
-    ...(v as unknown as Omit<VendorProfile, "services" | "media" | "updates" | "reviews" | "rating">),
+    ...(v as unknown as Omit<VendorProfile, "services" | "media" | "updates" | "reviews" | "rating" | "stats">),
+    stats: stats.get(v.id) ?? null,
     services: (services.data ?? []) as PublicService[],
     media: media.data ?? [],
     updates: updates.data ?? [],

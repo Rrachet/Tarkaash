@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Store, Inbox, CheckCircle2, ClipboardCheck, XCircle, Timer, IndianRupee, LayoutGrid, Download, Rocket, ArrowRight } from "lucide-react";
+import { Store, Inbox, CheckCircle2, ClipboardCheck, XCircle, Timer, IndianRupee, LayoutGrid, Download, Rocket, ArrowRight, UserPlus, Hourglass, Wallet, Megaphone, Star, BellOff, Moon, Package, ImageIcon } from "lucide-react";
+import { getAdminAttention } from "@/lib/data/admin";
+import { AttentionList, type AttentionItem } from "@/components/portal/attention-list";
+import { timeAgo } from "@/lib/format";
 import { getAdminMetrics, getBoostQueue, getCommercialSummary } from "@/lib/analytics";
 import { getCategories } from "@/lib/data/public";
 import { requireRole } from "@/lib/auth";
@@ -25,11 +28,37 @@ export default async function AdminAnalytics({ searchParams }: { searchParams: S
   const preset = sp.range && ["7d", "30d", "90d"].includes(sp.range) ? sp.range : "30d";
   const categories = await getCategories();
   const cat = categories.find((c) => c.slug === sp.category);
-  const [m, boost, money] = await Promise.all([
+  const [m, boost, money, ops] = await Promise.all([
     getAdminMetrics(range.from, range.to, { categoryId: cat?.id, locality: sp.locality || undefined }),
     getBoostQueue(range.from, range.to),
     getCommercialSummary(range.from, range.to),
+    getAdminAttention(),
   ]);
+  const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+  const todo: AttentionItem[] = ops ? [
+    { key: "vendors", count: ops.pending_vendors, title: plural(ops.pending_vendors, "vendor application to review", "vendor applications to review"),
+      detail: ops.overdue_vendors ? `${ops.overdue_vendors} past the 2-hour promise` : ops.oldest_pending_vendor ? `Oldest sent ${timeAgo(ops.oldest_pending_vendor)}` : undefined,
+      href: "/admin/approvals", tone: ops.overdue_vendors ? "urgent" : "normal", icon: <UserPlus className="size-5" /> },
+    { key: "unassigned", count: ops.unassigned, title: plural(ops.unassigned, "enquiry to assign", "enquiries to assign"),
+      detail: ops.unassigned_old ? `${ops.unassigned_old} waiting over 2 hours` : ops.oldest_unassigned ? `Oldest arrived ${timeAgo(ops.oldest_unassigned)}` : undefined,
+      href: "/admin/enquiries?tab=new", tone: ops.unassigned_old ? "urgent" : "normal", icon: <Inbox className="size-5" /> },
+    { key: "noresp", count: ops.orders_no_response, title: plural(ops.orders_no_response, "order with no vendor reply in 24 hours", "orders with no vendor reply in 24 hours"),
+      detail: "Chase the vendor or reassign", href: "/admin/orders?status=new", tone: "urgent", icon: <Hourglass className="size-5" /> },
+    { key: "submitted", count: ops.orders_submitted, title: plural(ops.orders_submitted, "submitted order to close", "submitted orders to close"),
+      detail: "Check and close to book commission", href: "/admin/orders?status=submitted", icon: <ClipboardCheck className="size-5" /> },
+    { key: "payments", count: ops.payments_to_verify, title: plural(ops.payments_to_verify, "payment to verify", "payments to verify"),
+      detail: "Match the reference, then verify or reject", href: "/admin/orders?status=payment_recorded", icon: <Wallet className="size-5" /> },
+    { key: "posts", count: ops.pending_posts, title: plural(ops.pending_posts, "post to moderate", "posts to moderate"),
+      detail: ops.overdue_posts ? `${ops.overdue_posts} past the 30-minute promise` : undefined,
+      href: "/admin/moderation?kind=update", tone: ops.overdue_posts ? "urgent" : "normal", icon: <Megaphone className="size-5" /> },
+    { key: "services", count: ops.pending_services, title: plural(ops.pending_services, "service to moderate", "services to moderate"), href: "/admin/moderation?kind=service", icon: <Package className="size-5" /> },
+    { key: "media", count: ops.pending_media, title: plural(ops.pending_media, "photo to moderate", "photos to moderate"), href: "/admin/moderation?kind=media", icon: <ImageIcon className="size-5" /> },
+    { key: "reviews", count: ops.pending_reviews, title: plural(ops.pending_reviews, "review to moderate", "reviews to moderate"), href: "/admin/reviews", icon: <Star className="size-5" /> },
+    { key: "failed", count: ops.failed_deliveries + ops.stuck_notifications, title: plural(ops.failed_deliveries + ops.stuck_notifications, "notification problem", "notification problems"),
+      detail: `${ops.failed_deliveries} failed deliveries this week · ${ops.stuck_notifications} not sent after 15 minutes`, href: "/admin/notifications?tab=deliveries", tone: "urgent", icon: <BellOff className="size-5" /> },
+    { key: "inactive", count: ops.inactive_vendors, title: plural(ops.inactive_vendors, "vendor inactive for 30 days", "vendors inactive for 30 days"),
+      detail: "No orders, posts or profile updates", href: "/admin/boost", tone: "info", icon: <Moon className="size-5" /> },
+  ] : [];
   const statusData = Object.entries(m.enquiry_status).map(([k, v]) => ({ name: ENQUIRY_STATUS[k]?.label ?? k, value: v }));
 
   return (
@@ -52,6 +81,7 @@ export default async function AdminAnalytics({ searchParams }: { searchParams: S
       </PageTitle>
 
       <PageTour tourKey="admin" autoStart={!viewer.toursSeen.includes("admin")} />
+      <AttentionList title="Operations: needs attention now" items={todo} allClear="Nothing waiting. Approvals, enquiries, payments and moderation are all clear." />
       <div data-tour="admin-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Active vendors" value={formatNumber(m.active_vendors)} sub={`${m.verified_vendors} verified · ${m.pending_vendors} pending`} icon={<Store className="size-4" />} />
         <StatCard label="Leads (enquiries)" value={formatNumber(m.leads)} sub={`${m.unassigned} waiting in queue`} icon={<Inbox className="size-4" />} tone="gold" />

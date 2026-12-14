@@ -13,7 +13,7 @@ describe("enquirySchema", () => {
   it("accepts a valid enquiry and normalises the phone", () => {
     const r = enquirySchema.safeParse(base);
     expect(r.success).toBe(true);
-    if (r.success) expect(r.data.phone).toBe("9876543210");
+    if (r.success) expect(r.data.phone).toBe("+919876543210");
   });
 
   it("requires a phone or email", () => {
@@ -96,7 +96,7 @@ describe("vendor registration (quick vendor interest form)", () => {
   it("accepts a complete registration and cleans the phone number", () => {
     const r = vendorApplicationSchema.safeParse(base);
     expect(r.success).toBe(true);
-    if (r.success) expect(r.data.phone).toBe("9876543210");
+    if (r.success) expect(r.data.phone).toBe("+919876543210");
   });
 
   it("requires name, phone, address and consent", () => {

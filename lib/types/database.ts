@@ -1868,6 +1868,24 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      public_vendor_stats: {
+        Args: { p_ids: string[] }
+        Returns: {
+          vendor_id: string
+          response_minutes: number | null
+          response_sample: number
+          completed_orders: number
+          member_since: string | null
+        }[]
+      }
+      vendor_attention: {
+        Args: { p_vendor: string }
+        Returns: Json
+      }
+      admin_attention: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       write_audit: {
         Args: {
           p_action: string

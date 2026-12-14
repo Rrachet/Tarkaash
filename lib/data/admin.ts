@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { safeSearch } from "@/lib/data/vendor";
 
 export async function getAdminCounts() {
   const supabase = await createClient();
@@ -37,7 +38,13 @@ export async function getEnquiries(tab: string, page = 1, q?: string) {
     .select("id, ref_code, status, request, preferred_date, locality, assist_opt_in, source, created_at, is_demo, customers(name), categories(name), services(title), requested:vendors!enquiries_requested_vendor_id_fkey(name), assigned:vendors!enquiries_vendor_id_fkey(name)", { count: "exact" })
     .order("created_at", { ascending: tab === "new" }).range((page - 1) * 25, page * 25 - 1);
   if (t.statuses.length) query = query.in("status", t.statuses as never);
-  if (q) query = query.ilike("ref_code", `%${q.trim()}%`);
+  const term = safeSearch(q);
+  if (term) {
+    const { data: cust } = await supabase.from("customers").select("id")
+      .or(`name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term.replace(/\s/g, "")}%`).limit(200);
+    const ids = (cust ?? []).map((c) => c.id);
+    query = query.or([`ref_code.ilike.%${term}%`, `request.ilike.%${term}%`, ids.length ? `customer_id.in.(${ids.join(",")})` : ""].filter(Boolean).join(","));
+  }
   const { data, count } = await query;
   return { rows: data ?? [], total: count ?? 0 };
 }
@@ -49,19 +56,25 @@ export async function getEnquiryDetail(id: string) {
     .eq("id", id).maybeSingle();
   if (!e) return null;
   const [{ data: events }, { data: orders }, { data: vendors }] = await Promise.all([
-    supabase.from("enquiry_events").select("id, action, from_status, to_status, note, created_at, vendors(name)").eq("enquiry_id", id).order("created_at"),
+    supabase.from("enquiry_events").select("id, action, from_status, to_status, note, created_at, actor_id, vendors(name)").eq("enquiry_id", id).order("created_at"),
     supabase.from("orders").select("id, ref_code, status, vendors(name), created_at").eq("enquiry_id", id).order("created_at"),
     supabase.from("vendors").select("id, name, locality, primary_category_id, verification").eq("status", "active").order("name"),
   ]);
-  return { enquiry: e, events: events ?? [], orders: orders ?? [], vendors: vendors ?? [] };
+  const actors = await actorNames((events ?? []).map((ev) => ev.actor_id));
+  return {
+    enquiry: e, orders: orders ?? [], vendors: vendors ?? [],
+    events: (events ?? []).map((ev) => ({ ...ev, actorName: ev.actor_id ? actors.get(ev.actor_id) ?? null : null })),
+  };
 }
 
-export async function getAdminOrders(status: string, page = 1) {
+export async function getAdminOrders(status: string, page = 1, search?: string) {
   const supabase = await createClient();
   let q = supabase.from("orders")
     .select("id, ref_code, title, status, agreed_amount, created_at, customer_display_name, vendors(name)", { count: "exact" })
-    .order("created_at", { ascending: false }).range((page - 1) * 25, page * 25 - 1);
+    .order("created_at", { ascending: status === "new" || status === "submitted" || status === "payment_recorded" }).range((page - 1) * 25, page * 25 - 1);
   if (status !== "all") q = q.eq("status", status as never);
+  const term = safeSearch(search);
+  if (term) q = q.or(`ref_code.ilike.%${term}%,customer_display_name.ilike.%${term}%,title.ilike.%${term}%`);
   const { data, count } = await q;
   return { rows: data ?? [], total: count ?? 0 };
 }
@@ -131,4 +144,31 @@ export async function getDataCounts() {
     "vendor_updates", "vendor_media", "profiles", "analytics_events", "audit_log", "notifications", "platform_ledger", "cost_entries"] as const;
   const counts = await Promise.all(tables.map((t) => supabase.from(t).select("*", { count: "exact", head: true })));
   return Object.fromEntries(tables.map((t, i) => [t, counts[i]!.count ?? 0])) as Record<(typeof tables)[number], number>;
+}
+
+export type AdminAttention = {
+  pending_vendors: number; overdue_vendors: number; oldest_pending_vendor: string | null;
+  unassigned: number; unassigned_old: number; oldest_unassigned: string | null;
+  orders_no_response: number; orders_submitted: number; payments_to_verify: number;
+  pending_posts: number; overdue_posts: number; pending_reviews: number; pending_services: number; pending_media: number;
+  failed_deliveries: number; stuck_notifications: number; inactive_vendors: number;
+};
+
+/** Operational to-dos for staff, from one database call. */
+export async function getAdminAttention(): Promise<AdminAttention | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_attention");
+  if (error || !data) return null;
+  return data as unknown as AdminAttention;
+}
+
+/** Names for the people behind audit trails (staff can read profiles under RLS). */
+export async function actorNames(ids: (string | null)[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids.filter((i): i is string => !!i))];
+  const map = new Map<string, string>();
+  if (!unique.length) return map;
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("id, full_name, email, role").in("id", unique);
+  for (const p of data ?? []) map.set(p.id, `${p.full_name || p.email || "Unknown"}${p.role === "admin" ? " (Tarkkash)" : ""}`);
+  return map;
 }

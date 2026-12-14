@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, BadgeCheck, Star } from "lucide-react";
+import { MapPin, BadgeCheck, Star, Timer } from "lucide-react";
+import { responseLabel } from "@/lib/explore";
 import type { VendorCardData } from "@/lib/data/public";
 import { formatINR, sizedImage } from "@/lib/format";
 import { CategoryIcon } from "@/components/ui/category-icon";
@@ -43,6 +44,9 @@ export function VendorCard({ v, className, priority }: { v: VendorCardData; clas
             <span className="text-slate">Tarkkash-listed provider</span>
           )}
           {v.locality && <span className="inline-flex items-center gap-1 text-slate"><MapPin className="size-3.5" aria-hidden />{v.locality}</span>}
+          {responseLabel(v.responseMinutes) && (
+            <span className="inline-flex items-center gap-1 text-slate"><Timer className="size-3.5" aria-hidden />Replies {responseLabel(v.responseMinutes)}</span>
+          )}
         </div>
         <div className="mt-auto flex items-center justify-between border-t border-line pt-3 mt-4">
           <span className="text-sm text-slate">{v.fromPrice !== null ? <>From <strong className="text-ink">{formatINR(v.fromPrice)}</strong></> : "Request a quote"}</span>
