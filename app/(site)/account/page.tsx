@@ -13,6 +13,8 @@ import { formatDate, formatINR, timeAgo } from "@/lib/format";
 import { ReviewButton } from "@/components/account/review-button";
 import { CommPrefs } from "@/components/account/comm-prefs";
 import { cn } from "@/lib/cn";
+import { PageTour, TourButton } from "@/components/tour/tour";
+import { Compass } from "lucide-react";
 
 export const metadata: Metadata = { title: "My account", robots: PRIVATE_ROBOTS };
 
@@ -34,7 +36,7 @@ export default async function AccountPage() {
   return (
     <div className="container-page py-10 sm:py-14">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+        <div data-tour="account-head" className="flex items-center gap-4">
           <Avatar name={viewer.name ?? viewer.email} size={64} />
           <div>
             <p className="eyebrow">My account</p>
@@ -42,12 +44,18 @@ export default async function AccountPage() {
             <p className="text-sm text-slate">{viewer.email}</p>
           </div>
         </div>
-        <form action={signOut}><button className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-teal/40"><LogOut className="size-4" />Sign out</button></form>
+        <div className="flex flex-wrap items-center gap-2">
+          <TourButton tourKey="customer" className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-teal hover:bg-white"><Compass className="size-4" />Show me around</TourButton>
+          <form action={signOut}><button className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-teal/40"><LogOut className="size-4" />Sign out</button></form>
+        </div>
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_340px]">
-        <section data-reveal>
-          <h2 className="flex items-center gap-2 text-2xl font-semibold"><Inbox className="size-6 text-gold-600" />My enquiries</h2>
+        <section data-reveal data-tour="account-enquiries">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-2xl font-semibold"><Inbox className="size-6 text-gold-600" />My enquiries</h2>
+            <ButtonLink href="/services" size="sm" data-tour="account-explore">Find a service</ButtonLink>
+          </div>
           {!enquiries?.length ? (
             <EmptyState className="mt-4" icon={<Inbox className="size-6" />} title="No enquiries yet" action={<ButtonLink href="/services">Explore services</ButtonLink>}>
               When you enquire through Tarkkash, you can track every step here.
@@ -103,11 +111,14 @@ export default async function AccountPage() {
         </section>
 
         <aside className="space-y-6">
-          <CommPrefs initial={prefs} phone={customer?.phone ?? null} />
+          <div data-tour="account-prefs"><CommPrefs initial={prefs} phone={customer?.phone ?? null} /></div>
+          <div data-tour="account-saved" className="space-y-6">
           <SavedList title="Saved providers" icon={<Heart className="size-5 text-gold-600" />} items={(likes ?? []).map((l) => l.vendors).filter(Boolean) as VendorMini[]} empty="Tap the heart on a profile to save it." />
           <SavedList title="Following for updates" icon={<BellRing className="size-5 text-gold-600" />} items={(follows ?? []).map((l) => l.vendors).filter(Boolean) as VendorMini[]} empty="Follow providers to hear about new offers." />
+          </div>
         </aside>
       </div>
+      <PageTour tourKey="customer" autoStart={viewer.role === "customer" && !viewer.toursSeen.includes("customer")} />
     </div>
   );
 }

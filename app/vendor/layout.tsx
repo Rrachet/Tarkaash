@@ -46,7 +46,7 @@ export default async function VendorLayout({ children }: { children: React.React
       />
       <div className="lg:pl-72">
         <PortalTopbar title="Vendor portal" name={vendor?.name ?? "Vendor"} subtitle="Vendor account" avatar={vendor?.avatar_url} unread={unread}
-          notificationsHref="/vendor/notifications" publicHref={vendor?.status === "active" ? `/vendors/${vendor.slug}` : undefined} />
+          notificationsHref="/vendor/notifications" tour="vendor" publicHref={vendor?.status === "active" ? `/vendors/${vendor.slug}` : undefined} />
         <main id="main" className="px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>

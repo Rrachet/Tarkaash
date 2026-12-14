@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Clock, ShieldCheck, PhoneCall, Store, XCircle } from "lucide-react";
 import { requireViewer } from "@/lib/auth";
+import { PageTour } from "@/components/tour/tour";
 import { createClient } from "@/lib/supabase/server";
 import { getCategories } from "@/lib/data/public";
 import { PRIVATE_ROBOTS } from "@/lib/seo";
@@ -44,7 +45,7 @@ export default async function VendorRegisterPage() {
           <p className="mt-2 max-w-2xl text-white/80">
             {vendor ? "Thanks for registering. Here is where things stand." : "Fill in this short form once. The Tarkkash team verifies every vendor and approves registrations within 2 hours."}
           </p>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+          <ol data-tour="register-steps" className="mt-8 grid gap-4 sm:grid-cols-3">
             {STEPS.map(({ icon: I, title, body }, i) => (
               <li key={title} className="flex gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gold text-teal-deep"><I className="size-5" /></span>
@@ -58,7 +59,7 @@ export default async function VendorRegisterPage() {
       <section className="container-page py-10 sm:py-14">
         <div className="mx-auto max-w-3xl">
           {!vendor ? (
-            <div className="card p-6 sm:p-8">
+            <div data-tour="register-form" className="card p-6 sm:p-8">
               <h2 className="text-2xl font-semibold">Quick vendor registration</h2>
               <p className="mt-1 text-sm text-slate">Fields marked * are required. Takes about 2 minutes.</p>
               <div className="mt-6">
@@ -97,6 +98,7 @@ export default async function VendorRegisterPage() {
               </div>
             </div>
           )}
+          <PageTour tourKey="vendor-register" autoStart={!vendor && !viewer.toursSeen.includes("vendor-register")} />
           <p className="mt-6 text-center text-xs text-slate">Signed in as {viewer.email}. Not a vendor? <Link href="/account" className="font-semibold text-teal hover:underline">Go to my account</Link></p>
         </div>
       </section>

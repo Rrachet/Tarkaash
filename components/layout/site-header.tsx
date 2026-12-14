@@ -35,7 +35,7 @@ export async function SiteHeader() {
               {portal ? (viewer.role === "vendor" ? "Vendor portal" : "Admin") : (viewer.name?.split(" ")[0] ?? "Account")}
             </Link>
           ) : (
-            <Link data-tour="header-signin" href="/login" className="hidden h-11 items-center rounded-full px-4 text-sm font-medium text-white/90 hover:bg-white/10 md:flex">Sign in</Link>
+            <Link href="/login" className="hidden h-11 items-center rounded-full px-4 text-sm font-medium text-white/90 hover:bg-white/10 md:flex">Sign in</Link>
           )}
           <ButtonLink href="/list-your-service" variant="gold" size="sm" className="btn-sheen max-sm:hidden">List Your Service</ButtonLink>
           <MobileMenu items={NAV} signedIn={!!viewer} portal={portal} />

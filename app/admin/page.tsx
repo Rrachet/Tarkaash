@@ -4,6 +4,7 @@ import { Store, Inbox, CheckCircle2, ClipboardCheck, XCircle, Timer, IndianRupee
 import { getAdminMetrics, getBoostQueue, getCommercialSummary } from "@/lib/analytics";
 import { getCategories } from "@/lib/data/public";
 import { requireRole } from "@/lib/auth";
+import { PageTour } from "@/components/tour/tour";
 import { resolveRange } from "@/lib/dates";
 import { formatDuration, formatINR, formatNumber, formatPercent } from "@/lib/format";
 import { StatCard, DataFreshness } from "@/components/ui/misc";
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: "Analytics" };
 type SP = Promise<{ range?: string; category?: string; locality?: string }>;
 
 export default async function AdminAnalytics({ searchParams }: { searchParams: SP }) {
-  await requireRole(["admin", "finance"], "/admin");
+  const viewer = await requireRole(["admin", "finance"], "/admin");
   const sp = await searchParams;
   const range = resolveRange(sp);
   const preset = sp.range && ["7d", "30d", "90d"].includes(sp.range) ? sp.range : "30d";
@@ -50,7 +51,8 @@ export default async function AdminAnalytics({ searchParams }: { searchParams: S
         Platform performance, vendor growth, service demand and revenue for {range.label.toLowerCase()}.
       </PageTitle>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <PageTour tourKey="admin" autoStart={!viewer.toursSeen.includes("admin")} />
+      <div data-tour="admin-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Active vendors" value={formatNumber(m.active_vendors)} sub={`${m.verified_vendors} verified · ${m.pending_vendors} pending`} icon={<Store className="size-4" />} />
         <StatCard label="Leads (enquiries)" value={formatNumber(m.leads)} sub={`${m.unassigned} waiting in queue`} icon={<Inbox className="size-4" />} tone="gold" />
         <StatCard label="Accepted leads" value={formatNumber(m.accepted)} sub={`${formatPercent(m.acceptance_rate)} of ${m.assigned} assigned`} icon={<CheckCircle2 className="size-4" />} tone="mint" />

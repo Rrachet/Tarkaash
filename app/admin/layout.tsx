@@ -36,7 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       } />
       <div className="lg:pl-72">
-        <PortalTopbar title="Tarkkash admin" name={viewer.name ?? "Admin"} subtitle={viewer.role === "finance" ? "Finance" : "Tarkkash admin"} unread={c.unread} notificationsHref="/admin/notifications" />
+        <PortalTopbar title="Tarkkash admin" name={viewer.name ?? "Admin"} subtitle={viewer.role === "finance" ? "Finance" : "Tarkkash admin"} unread={c.unread} notificationsHref="/admin/notifications" tour="admin" />
         {viewer.readOnly && (
           <div role="status" className="border-b border-gold/40 bg-gold-pale px-4 py-2.5 text-sm text-[#7a5210] sm:px-6 lg:px-8">
             <strong>View-only account.</strong> You can see everything, but changes are turned off for this account.

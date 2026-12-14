@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Search, MapPin, ShieldCheck, Headset, HeartHandshake, Sparkles, MessageSquareText, ClipboardCheck, Store,
-  ArrowRight, BadgeCheck, TrendingUp, Users, CheckCircle2,
+  ArrowRight, BadgeCheck, CheckCircle2, PlayCircle, UserRound,
 } from "lucide-react";
 import { getCategories, getFeaturedVendors, getPlatformStats } from "@/lib/data/public";
 import { VendorCard } from "@/components/marketing/vendor-card";
@@ -17,7 +17,8 @@ import { PointerGlow } from "@/components/motion/pointer-glow";
 import { RotatingSearchInput } from "@/components/motion/rotating-input";
 import { CountUp } from "@/components/motion/count-up";
 import { FaqSection } from "@/components/marketing/faq";
-import { TourStartButton } from "@/components/tour/tour";
+import { PageTour, TourButton } from "@/components/tour/tour";
+import { ProductShowcase } from "@/components/marketing/product-showcase";
 import { CATEGORY_SEO, HOME_FAQS, LOCALITY_PAGES, SITE_DESCRIPTION, SITE_KEYWORDS } from "@/lib/content/seo";
 
 const SEARCH_EXAMPLES = ["Cakes, tiffins, tuition, travel", "A birthday cake for Saturday", "Daily lunch tiffin in Kondapur", "Maths tutor for class 8", "A weekend trip to Coorg", "Bridal mehendi artist"];
@@ -70,7 +71,7 @@ export default async function HomePage() {
               <button className="btn-sheen h-12 rounded-full bg-gold px-7 font-semibold text-teal-deep transition hover:bg-gold-600 hover:text-white active:scale-95">Search</button>
             </form>
 
-            <div data-tour="hero-popular" className="mt-5 flex flex-wrap items-center gap-2 text-sm" style={{ "--d": "620ms" } as React.CSSProperties}>
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm" style={{ "--d": "620ms" } as React.CSSProperties}>
               <span className="text-white/60">Popular:</span>
               {["Birthday cake", "Daily tiffin", "Maths tuition", "AC service", "Honeymoon package"].map((t) => (
                 <Link key={t} href={`/services?q=${encodeURIComponent(t.split(" ").slice(-1)[0]!)}`}
@@ -78,10 +79,12 @@ export default async function HomePage() {
               ))}
             </div>
 
-            <TourStartButton style={{ "--d": "720ms" } as React.CSSProperties}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white ring-1 ring-gold/60 transition hover:bg-gold hover:text-teal-deep">
-              <Sparkles className="size-4 text-gold" aria-hidden />New here? Take the 2-minute tour
-            </TourStartButton>
+            <div className="mt-6" style={{ "--d": "720ms" } as React.CSSProperties}>
+              <TourButton tourKey="home"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/30 px-5 text-sm font-semibold text-white transition hover:border-gold hover:text-gold">
+                <PlayCircle className="size-4" aria-hidden />See how it works (1 min)
+              </TourButton>
+            </div>
           </div>
 
           <HeroMosaic />
@@ -158,6 +161,16 @@ export default async function HomePage() {
             </li>
           ))}
         </ol>
+        </div>
+      </section>
+
+      {/* ---------- Product showcase ---------- */}
+      <section className="bg-cream-200/60 py-16 sm:py-24">
+        <div className="container-page" data-tour="home-showcase">
+          <SectionHeading align="center" eyebrow="See Tarkkash in action" title="Built for both sides of every job">
+            Customers track every enquiry. Businesses get confirmed orders. The Tarkkash team keeps it all moving.
+          </SectionHeading>
+          <ProductShowcase />
         </div>
       </section>
 
@@ -240,37 +253,39 @@ export default async function HomePage() {
 
       <FaqSection faqs={HOME_FAQS} title="Questions about Tarkkash" eyebrow="FAQ" className="container-page py-16 sm:py-20" />
 
-      {/* ---------- Vendor CTA ---------- */}
-      <section data-tour="home-vendor-cta" className="container-page">
-        <PointerGlow className="overflow-hidden rounded-[2rem] bg-teal-deep px-6 py-12 text-white sm:px-12 lg:px-16">
-          <div className="pattern-jaali absolute inset-0 opacity-30" aria-hidden />
-          <div className="absolute -right-24 -bottom-24 size-80 animate-drift rounded-full bg-gold/15 blur-3xl" aria-hidden />
-          <div className="relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
-            <div data-reveal>
-              <p className="eyebrow">For providers</p>
-              <h2 className="mt-3 text-3xl font-semibold sm:text-5xl">Grow your business <span className="text-gold">with Tarkkash</span></h2>
-              <p className="mt-4 max-w-xl text-white/80">We send you enquiries from customers nearby and handle the back and forth. You do the work you&apos;re good at.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href="/list-your-service" variant="gold" size="lg">List your service <ArrowRight className="size-4" /></ButtonLink>
-                <ButtonLink href="/login?next=/vendor" variant="light" size="lg">Vendor login</ButtonLink>
-              </div>
+      {/* ---------- Join ---------- */}
+      <section className="container-page pb-16 sm:pb-24">
+        <SectionHeading align="center" eyebrow="Get started" title="Join Tarkkash, free">
+          Pick the account that fits you. It takes about a minute.
+        </SectionHeading>
+        <div className="grid gap-5 md:grid-cols-2">
+          {[
+            { icon: UserRound, tone: "bg-white text-ink ring-1 ring-line", iconTone: "bg-teal-deep text-gold", title: "I need a service",
+              body: "Send enquiries, track them step by step and save the providers you like.",
+              points: ["Free for customers", "One reference number per enquiry", "Updates by email and WhatsApp"],
+              href: "/signup?as=customer", cta: "Create a customer account", btn: "bg-teal-deep text-white hover:bg-teal" },
+            { icon: Store, tone: "bg-teal-deep text-white", iconTone: "bg-gold text-teal-deep", title: "I run a business",
+              body: "List your services and receive confirmed enquiries from customers nearby.",
+              points: ["No listing fee during the pilot", "Approved within 2 hours", "Your own dashboard, posts and followers"],
+              href: "/signup?as=vendor", cta: "List your business", btn: "bg-gold text-teal-deep hover:bg-gold-600 hover:text-white" },
+          ].map((c) => (
+            <div key={c.title} data-reveal className={`relative overflow-hidden rounded-[1.75rem] p-7 shadow-sm sm:p-9 ${c.tone}`}>
+              <span className={`flex size-12 items-center justify-center rounded-2xl ${c.iconTone}`}><c.icon className="size-6" aria-hidden /></span>
+              <h3 className="mt-5 text-2xl font-semibold">{c.title}</h3>
+              <p className="mt-2 opacity-80">{c.body}</p>
+              <ul className="mt-5 space-y-2.5 text-sm">
+                {c.points.map((p) => <li key={p} className="flex items-center gap-2.5"><CheckCircle2 className="size-4 shrink-0 text-gold" aria-hidden />{p}</li>)}
+              </ul>
+              <Link href={c.href} className={`mt-7 inline-flex h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold transition ${c.btn}`}>
+                {c.cta}<ArrowRight className="size-4" aria-hidden />
+              </Link>
             </div>
-            <ul className="grid gap-3" data-stagger="right">
-              {[
-                { icon: Users, t: "More customers", d: "Reach new and local customers through Tarkkash." },
-                { icon: TrendingUp, t: "Higher visibility", d: "Get discovered on a platform built for local services." },
-                { icon: BadgeCheck, t: "Secure & transparent", d: "Clear order records, payments and support." },
-                { icon: Store, t: "Your own dashboard", d: "Track views, enquiries, orders and earnings." },
-              ].map((b) => (
-                <li key={b.t} className="group flex gap-4 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 transition duration-300 hover:translate-x-1 hover:bg-white/10 hover:ring-gold/40">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gold text-teal-deep transition duration-500 group-hover:scale-110"><b.icon className="size-5" aria-hidden /></span>
-                  <div><p className="font-semibold">{b.t}</p><p className="text-sm text-white/70">{b.d}</p></div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </PointerGlow>
+          ))}
+        </div>
+        <p className="mt-6 text-center text-sm text-slate">Already have an account? <Link href="/login" className="font-semibold text-teal hover:underline">Sign in</Link></p>
       </section>
+
+      <PageTour tourKey="home" remember="browser" />
     </>
   );
 }

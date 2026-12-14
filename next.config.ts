@@ -32,6 +32,10 @@ const nextConfig: NextConfig = {
     ],
   },
   poweredByHeader: false,
+  async redirects() {
+    // Shareable link to the guided home tour.
+    return [{ source: "/demo", destination: "/?tour=home", permanent: false }];
+  },
   async headers() {
     return [
       {

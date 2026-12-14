@@ -29,7 +29,7 @@ export function PortalSidebar({ items, header, footer }: { items: NavItem[]; hea
         const Icon = ICONS[i.icon];
         const active = i.exact ? path === i.href : path === i.href || path.startsWith(`${i.href}/`);
         return (
-          <Link key={i.href} href={i.href} aria-current={active ? "page" : undefined}
+          <Link key={i.href} href={i.href} aria-current={active ? "page" : undefined} data-tour={`nav:${i.href}`}
             className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition",
               active ? "bg-gold text-teal-deep shadow-sm" : "text-white/75 hover:translate-x-1 hover:bg-white/8 hover:text-white")}>
             <Icon className="size-[18px] shrink-0" />
@@ -42,7 +42,7 @@ export function PortalSidebar({ items, header, footer }: { items: NavItem[]; hea
   );
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Open navigation"
+      <button type="button" onClick={() => setOpen(true)} aria-label="Open navigation" data-tour="nav-toggle"
         className="fixed left-3 top-3 z-50 flex size-11 items-center justify-center rounded-full bg-teal-deep text-white shadow-lg lg:hidden">
         <Menu className="size-5" />
       </button>

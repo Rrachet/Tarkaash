@@ -2,7 +2,7 @@
 
 A 10 to 15 minute walkthrough of the whole product: vendor onboarding, customer enquiry, order lifecycle, and the email and WhatsApp notifications each step sends.
 
-Live site: **https://www.tarkkash.com**. Self-guided version for anyone: **https://www.tarkkash.com/demo** opens a 22-step tour (customer, vendor, behind the scenes). Open one chapter directly with `/demo?start=vendor` or `/demo?start=team`. All demo accounts share one password. It is kept out of this public repo: ask the Tarkkash team for it.
+Live site: **https://www.tarkkash.com**. The home page has a "See Tarkkash in action" section and a 1-minute guided tour (**https://www.tarkkash.com/demo** opens it) that ends with signing up as a customer or a business. After signing up, each person gets a short first-run tour of their own page: `/account`, `/vendor/register`, `/vendor` and `/admin`. Each highlights one thing at a time, blurs the rest, and can be skipped. It opens once per account (remembered in `profiles.tours_seen`) and again from **Show me around**. All demo accounts share one password. It is kept out of this public repo: ask the Tarkkash team for it.
 
 | Role | Login | Lands on |
 | --- | --- | --- |

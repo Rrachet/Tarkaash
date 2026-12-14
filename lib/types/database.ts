@@ -882,6 +882,7 @@ export type Database = {
           phone: string | null
           read_only: boolean
           role: Database["public"]["Enums"]["app_role"]
+          tours_seen: string[]
           updated_at: string
         }
         ComputedFields: never
@@ -895,6 +896,7 @@ export type Database = {
           phone?: string | null
           read_only?: boolean
           role?: Database["public"]["Enums"]["app_role"]
+          tours_seen?: string[]
           updated_at?: string
         }
         Update: {
@@ -907,6 +909,7 @@ export type Database = {
           phone?: string | null
           read_only?: boolean
           role?: Database["public"]["Enums"]["app_role"]
+          tours_seen?: string[]
           updated_at?: string
         }
         Relationships: []

@@ -1,15 +1,22 @@
 import Link from "next/link";
-import { Bell, ExternalLink, LogOut } from "lucide-react";
+import { Bell, Compass, ExternalLink, LogOut } from "lucide-react";
+import { TourButton } from "@/components/tour/tour";
+import type { TourKey } from "@/lib/content/tours";
 import { signOut } from "@/lib/actions/auth";
 import { Avatar } from "@/components/ui/misc";
 
-export function PortalTopbar({ title, name, subtitle, avatar, unread, notificationsHref, publicHref }: {
-  title: string; name: string; subtitle: string; avatar?: string | null; unread: number; notificationsHref: string; publicHref?: string;
+export function PortalTopbar({ title, name, subtitle, avatar, unread, notificationsHref, publicHref, tour }: {
+  title: string; name: string; subtitle: string; avatar?: string | null; unread: number; notificationsHref: string; publicHref?: string; tour?: TourKey;
 }) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-cream/90 px-4 pl-16 backdrop-blur sm:px-6 lg:pl-6">
       <p className="hidden font-display text-lg font-semibold text-ink sm:block">{title}</p>
       <div className="ml-auto flex items-center gap-2">
+        {tour && (
+          <TourButton tourKey={tour} className="hidden h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-teal hover:bg-white md:flex">
+            <Compass className="size-4" />Show me around
+          </TourButton>
+        )}
         {publicHref && (
           <Link href={publicHref} className="hidden h-10 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-sm font-medium hover:border-teal/40 md:flex">
             <ExternalLink className="size-4" />View public profile

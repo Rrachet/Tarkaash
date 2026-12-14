@@ -126,7 +126,7 @@ export function VendorRegistrationForm({ categories, defaults }: Props) {
         {fe.consent && <p role="alert" className="mt-2 text-xs font-medium text-danger">{fe.consent}</p>}
       </div>
 
-      <Button type="submit" size="lg" variant="gold" loading={pending} className="w-full">Submit for approval</Button>
+      <div data-tour="register-submit"><Button type="submit" size="lg" variant="gold" loading={pending} className="w-full">Submit for approval</Button></div>
       <p className="text-center text-xs text-slate">The Tarkkash team verifies every vendor and approves registrations within 2 hours.</p>
     </form>
   );

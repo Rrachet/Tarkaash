@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Eye, Users, Inbox, CheckCircle2, Heart, BellRing, IndianRupee, Timer, ArrowRight, AlertCircle, Sparkles } from "lucide-react";
 import { requireVendor } from "@/lib/auth";
+import { PageTour } from "@/components/tour/tour";
 import { getVendorMetrics } from "@/lib/analytics";
 import { getVendorOrders } from "@/lib/data/vendor";
 import { resolveRange } from "@/lib/dates";
@@ -17,7 +18,7 @@ import { ButtonLink } from "@/components/ui/button";
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function VendorDashboard({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
-  const { vendorId, name } = await requireVendor();
+  const { vendorId, name, toursSeen } = await requireVendor();
   const sp = await searchParams;
   const range = resolveRange(sp);
   const preset = sp.range && ["7d", "30d", "90d"].includes(sp.range) ? sp.range : "30d";
@@ -46,7 +47,8 @@ export default async function VendorDashboard({ searchParams }: { searchParams: 
         </Link>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
+      <PageTour tourKey="vendor" autoStart={!toursSeen.includes("vendor")} />
+      <div data-tour="vendor-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
         <StatCard className="xl:col-span-2" label="Profile views" value={formatNumber(m.profile_views)} sub={`${formatNumber(m.unique_viewers)} unique viewers`} icon={<Eye className="size-4" />} />
         <StatCard className="xl:col-span-2" label="Enquiries received" value={formatNumber(m.enquiries)} sub={`${formatPercent(m.conversion_rate)} became orders`} icon={<Inbox className="size-4" />} tone="gold" />
         <StatCard className="xl:col-span-2" label="Confirmed bookings" value={formatNumber(m.accepted)} sub={`${formatPercent(m.acceptance_rate)} of ${m.assigned} assigned accepted`} icon={<CheckCircle2 className="size-4" />} tone="mint" />

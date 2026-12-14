@@ -12,6 +12,8 @@ export type Viewer = {
   vendorIds: string[];
   /** View-only staff (showcase demo admin/finance): can see everything, change nothing. */
   readOnly: boolean;
+  /** First-run guided tours this person has finished or skipped. */
+  toursSeen: string[];
 };
 
 /** The signed-in user with role and vendor memberships, or null. Cached per request. */
@@ -20,7 +22,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
   const [{ data: profile }, { data: members }] = await Promise.all([
-    supabase.from("profiles").select("role, full_name, email, read_only, blocked_at").eq("id", user.id).single(),
+    supabase.from("profiles").select("role, full_name, email, read_only, blocked_at, tours_seen").eq("id", user.id).single(),
     supabase.from("vendor_members").select("vendor_id").eq("user_id", user.id),
   ]);
   // Suspended accounts are treated as signed out everywhere (proxy.ts also ends their session).
@@ -32,6 +34,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     role: (profile?.role ?? "customer") as AppRole,
     vendorIds: (members ?? []).map((m) => m.vendor_id),
     readOnly: !!profile?.read_only,
+    toursSeen: profile?.tours_seen ?? [],
   };
 });
 
