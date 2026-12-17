@@ -7,6 +7,7 @@ import { env } from "@/lib/env";
 import { fail, type ActionResult } from "@/lib/errors";
 import { fieldErrors } from "@/lib/validation";
 import { homeFor, safeNext, type AppRole } from "@/lib/routes";
+import { accountFitsSite, isDemoSite, wrongSiteMessage, LIVE_URL } from "@/lib/site";
 
 const emailSchema = z.email("Please enter a valid email address.");
 const passwordSchema = z.string().min(10, "Use at least 10 characters.").max(72);
@@ -16,7 +17,11 @@ async function rejectIfBlocked(): Promise<string | null> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
-  const { data } = await supabase.from("profiles").select("blocked_at").eq("id", user.id).single();
+  const { data } = await supabase.from("profiles").select("blocked_at, is_demo").eq("id", user.id).single();
+  if (data && !accountFitsSite(data.is_demo)) {
+    await supabase.auth.signOut();
+    return wrongSiteMessage();
+  }
   if (!data?.blocked_at) return null;
   await supabase.auth.signOut();
   return "This account has been suspended. Contact Tarkkash support if you think this is a mistake.";
@@ -59,6 +64,7 @@ export async function signUp(input: { name: string; email: string; password: str
     phone: z.string().optional(),
   }).safeParse(input);
   if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error));
+  if (isDemoSite()) return fail(`New accounts cannot be created on the demo. Sign up at ${LIVE_URL.replace(/^https?:\/\//, "")}.`);
   const supabase = await createClient();
   const next = safeNext(input.next, "/account");
   const { data, error } = await supabase.auth.signUp({

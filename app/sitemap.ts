@@ -1,3 +1,4 @@
+import { isDemoSite } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORY_SEO, LOCALITY_PAGES } from "@/lib/content/seo";
@@ -7,7 +8,7 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
-  const { data: vendors } = await supabase.from("vendors").select("slug, locality, service_area, updated_at").eq("status", "active");
+  const { data: vendors } = await supabase.from("vendors").select("slug, locality, service_area, updated_at").eq("status", "active").eq("is_demo", isDemoSite());
   const now = new Date();
   const list = vendors ?? [];
 

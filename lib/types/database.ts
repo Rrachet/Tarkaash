@@ -485,6 +485,7 @@ export type Database = {
       }
       notifications: {
         Row: {
+          is_demo: boolean
           audience: string
           body: string | null
           created_at: string
@@ -500,6 +501,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          is_demo?: boolean
           audience: string
           body?: string | null
           created_at?: string
@@ -514,6 +516,7 @@ export type Database = {
           vendor_id?: string | null
         }
         Update: {
+          is_demo?: boolean
           audience?: string
           body?: string | null
           created_at?: string
@@ -873,6 +876,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          is_demo: boolean
           blocked_at: string | null
           blocked_reason: string | null
           created_at: string
@@ -887,6 +891,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          is_demo?: boolean
           blocked_at?: string | null
           blocked_reason?: string | null
           created_at?: string
@@ -900,6 +905,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          is_demo?: boolean
           blocked_at?: string | null
           blocked_reason?: string | null
           created_at?: string

@@ -1,3 +1,4 @@
+import { isDemoSite } from "@/lib/site";
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -35,7 +36,7 @@ function toPost(r: Row): FeedPost {
 /** Approved posts from active vendors (row-level security also enforces this for the public). */
 export async function getPostsFeed(sort: FeedSort, category?: string): Promise<FeedPost[]> {
   const supabase = await createClient();
-  let q = supabase.from("vendor_updates").select(SELECT).eq("moderation", "approved").eq("vendors.status", "active");
+  let q = supabase.from("vendor_updates").select(SELECT).eq("moderation", "approved").eq("vendors.status", "active").eq("vendors.is_demo", isDemoSite());
   if (category) {
     const { data: cat } = await supabase.from("categories").select("id").eq("slug", category).maybeSingle();
     if (!cat) return [];
@@ -52,7 +53,7 @@ export async function getPostsFeed(sort: FeedSort, category?: string): Promise<F
 export const getPost = cache(async (id: string): Promise<FeedPost | null> => {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("vendor_updates").select(SELECT).eq("id", id).eq("moderation", "approved").eq("vendors.status", "active").maybeSingle();
+  const { data } = await supabase.from("vendor_updates").select(SELECT).eq("id", id).eq("moderation", "approved").eq("vendors.status", "active").eq("vendors.is_demo", isDemoSite()).maybeSingle();
   return data ? toPost(data as unknown as Row) : null;
 });
 

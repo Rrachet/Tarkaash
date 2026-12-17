@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { homeFor, safeNext, type AppRole } from "@/lib/routes";
+import { accountFitsSite } from "@/lib/site";
 
 /** Handles Google sign-in, email confirmation, magic-link and password-reset redirects (PKCE code or token hash). */
 export async function GET(request: NextRequest) {
@@ -18,6 +19,14 @@ export async function GET(request: NextRequest) {
     ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
   }
   if (!ok) return NextResponse.redirect(new URL("/login?error=link", url.origin));
+  {
+    const { data: { user } } = await supabase.auth.getUser();
+    const { data: p } = user ? await supabase.from("profiles").select("is_demo").eq("id", user.id).single() : { data: null };
+    if (p && !accountFitsSite(p.is_demo)) {
+      await supabase.auth.signOut();
+      return NextResponse.redirect(new URL("/login?error=site", url.origin));
+    }
+  }
   if (type === "recovery") return NextResponse.redirect(new URL("/reset-password/update", url.origin));
 
   let target = safeNext(url.searchParams.get("next"), "");

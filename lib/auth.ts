@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { AppRole } from "@/lib/routes";
+import { accountFitsSite } from "@/lib/site";
 
 export type Viewer = {
   id: string;
@@ -22,11 +23,13 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
   const [{ data: profile }, { data: members }] = await Promise.all([
-    supabase.from("profiles").select("role, full_name, email, read_only, blocked_at, tours_seen").eq("id", user.id).single(),
+    supabase.from("profiles").select("role, full_name, email, read_only, blocked_at, tours_seen, is_demo").eq("id", user.id).single(),
     supabase.from("vendor_members").select("vendor_id").eq("user_id", user.id),
   ]);
   // Suspended accounts are treated as signed out everywhere (proxy.ts also ends their session).
   if (profile?.blocked_at) return null;
+  // Demo accounts belong to the demo site and real accounts to the live site.
+  if (profile && !accountFitsSite(profile.is_demo)) return null;
   return {
     id: user.id,
     email: profile?.email ?? user.email ?? null,

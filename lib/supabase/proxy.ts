@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/types/database";
 import { requiredRoleFor, homeFor, type AppRole } from "@/lib/routes";
+import { SITE_HEADERS, accountFitsSite } from "@/lib/site";
 
 /** Refreshes the auth session cookie and enforces route-level role guards. */
 export async function updateSession(request: NextRequest) {
@@ -11,6 +12,7 @@ export async function updateSession(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      global: { headers: SITE_HEADERS },
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -31,14 +33,15 @@ export async function updateSession(request: NextRequest) {
   const required = requiredRoleFor(path);
   if (!required) return response;
 
-  // Suspended accounts: end the session and explain why on the sign-in page.
+  // Suspended accounts, or accounts from the other site (demo vs live): end the session and explain why.
   if (user) {
-    const { data: p } = await supabase.from("profiles").select("role, blocked_at").eq("id", user.id).single();
-    if (p?.blocked_at) {
+    const { data: p } = await supabase.from("profiles").select("role, blocked_at, is_demo").eq("id", user.id).single();
+    const wrongSite = !!p && !accountFitsSite(p.is_demo);
+    if (p?.blocked_at || wrongSite) {
       await supabase.auth.signOut();
       const url = request.nextUrl.clone();
       url.pathname = "/login";
-      url.search = "?error=suspended";
+      url.search = wrongSite ? "?error=site" : "?error=suspended";
       const redirect = NextResponse.redirect(url);
       response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
       return redirect;

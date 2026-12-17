@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/misc";
 import { getCategories } from "@/lib/data/public";
+import { isDemoSite, DEMO_URL, LIVE_URL } from "@/lib/site";
 
 export async function SiteFooter() {
   const categories = await getCategories();
@@ -28,6 +29,9 @@ export async function SiteFooter() {
       <div className="relative border-t border-white/10">
         <div className="container-page flex flex-col gap-2 py-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Tarkkash. Har Hunar Ko Ek Pehchaan.</p>
+          {isDemoSite()
+            ? <a href={LIVE_URL} className="link-underline pb-0.5 hover:text-white">This is the demo. Visit the real Tarkkash</a>
+            : <a href={DEMO_URL} className="link-underline pb-0.5 hover:text-white">See how Tarkkash works: product demo</a>}
         </div>
       </div>
     </footer>

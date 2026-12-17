@@ -7,12 +7,22 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { enquirySchema, ticketSchema, fieldErrors, type EnquiryInput, type TicketInput } from "@/lib/validation";
 import { friendlyError, fail, type ActionResult } from "@/lib/errors";
+import { isDemoSite, DEMO_FORM_NOTICE } from "@/lib/site";
+
+/** On the demo site only signed-in demo accounts may create records; visitors are told nothing was sent. */
+async function demoVisitor(): Promise<boolean> {
+  if (!isDemoSite()) return false;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  return !user;
+}
 
 /** Customer enquiry through Tarkkash. Works signed in or as a guest; idempotent per form instance. */
 export async function submitEnquiry(input: EnquiryInput): Promise<ActionResult<{ id: string; refCode: string; duplicate: boolean }>> {
   const parsed = enquirySchema.safeParse(input);
   if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error));
   const v = parsed.data;
+  if (await demoVisitor()) return fail(DEMO_FORM_NOTICE);
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("submit_enquiry", {
     p: {
@@ -59,6 +69,7 @@ export async function submitTicket(input: TicketInput): Promise<ActionResult<{ r
   const parsed = ticketSchema.safeParse(input);
   if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error));
   const v = parsed.data;
+  if (await demoVisitor()) return fail(DEMO_FORM_NOTICE);
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("submit_ticket", {
     p: { name: v.name, email: v.email ?? null, phone: v.phone ?? null, topic: v.topic, message: v.message, consent: v.consent },

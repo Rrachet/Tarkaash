@@ -1,4 +1,5 @@
 import { env } from "@/lib/env";
+import { isDemoSite } from "@/lib/site";
 
 /**
  * Whether Google sign-in is switched on in Supabase (Authentication → Sign In / Providers → Google).
@@ -8,7 +9,7 @@ import { env } from "@/lib/env";
  * Cloud OAuth client is still being configured).
  */
 export async function googleSignInEnabled(): Promise<boolean> {
-  if (process.env.GOOGLE_SIGNIN === "off") return false;
+  if (process.env.GOOGLE_SIGNIN === "off" || isDemoSite()) return false;
   try {
     const res = await fetch(`${env.supabaseUrl}/auth/v1/settings`, {
       headers: { apikey: env.supabaseKey },

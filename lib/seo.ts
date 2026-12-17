@@ -10,7 +10,8 @@ export const abs = (path: string) => `${siteUrl()}${path.startsWith("/") ? path 
 
 /** Search engines may index the site only when this is switched on (after demo data is replaced). */
 export function indexingAllowed(): boolean {
-  return process.env.NEXT_PUBLIC_ALLOW_INDEXING === "1";
+  // The demo site is never indexed, whatever its environment says.
+  return process.env.NEXT_PUBLIC_ALLOW_INDEXING === "1" && process.env.NEXT_PUBLIC_SITE_MODE !== "demo";
 }
 
 /** Robots metadata for private pages: never indexed, whatever the global switch says. */

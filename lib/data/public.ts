@@ -1,3 +1,4 @@
+import { isDemoSite } from "@/lib/site";
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -100,7 +101,7 @@ export type SearchParams = { q?: string; category?: string; locality?: string; s
 /** Search active providers by keyword (name, tagline, description, services), category, locality and verification. */
 export async function searchVendors(params: SearchParams): Promise<VendorCardData[]> {
   const supabase = await createClient();
-  let query = supabase.from("vendors").select(VENDOR_SELECT).eq("status", "active");
+  let query = supabase.from("vendors").select(VENDOR_SELECT).eq("status", "active").eq("is_demo", isDemoSite());
   if (params.category) {
     const { data: cat } = await supabase.from("categories").select("id").eq("slug", params.category).maybeSingle();
     if (!cat) return [];
@@ -150,7 +151,7 @@ export const getVendorBySlug = cache(async (slug: string): Promise<VendorProfile
   const supabase = await createClient();
   const { data: v } = await supabase.from("vendors")
     .select("id, slug, name, tagline, description, locality, city, service_area, avatar_url, cover_url, years_experience, languages, highlights, key_terms, verification, verified_at, is_demo, status, category:primary_category_id(id, slug, name, icon)")
-    .eq("slug", slug).maybeSingle();
+    .eq("slug", slug).eq("is_demo", isDemoSite()).maybeSingle();
   if (!v) return null;
   const [services, media, updates, reviews, stats] = await Promise.all([
     supabase.from("services").select("id, title, description, price_type, price_amount, price_unit, lead_time, delivery_options, availability, attributes, image_url")
@@ -195,9 +196,9 @@ export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
 export const getPlatformStats = cache(async () => {
   const supabase = await createClient();
   const [vendors, categories, reviews] = await Promise.all([
-    supabase.from("vendors").select("id", { count: "exact", head: true }).eq("status", "active"),
+    supabase.from("vendors").select("id", { count: "exact", head: true }).eq("status", "active").eq("is_demo", isDemoSite()),
     supabase.from("categories").select("id", { count: "exact", head: true }).eq("active", true),
-    supabase.from("reviews").select("rating").eq("status", "approved"),
+    supabase.from("reviews").select("rating").eq("status", "approved").eq("is_demo", isDemoSite()),
   ]);
   const r = reviews.data ?? [];
   return {

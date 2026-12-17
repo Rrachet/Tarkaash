@@ -1,3 +1,4 @@
+import { isDemoSite } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { BRAND, CATEGORY_SEO, HOME_FAQS, LOCALITY_PAGES } from "@/lib/content/seo";
 import { abs } from "@/lib/seo";
@@ -7,7 +8,7 @@ export const revalidate = 3600;
 /** Plain text summary for AI assistants (llms.txt convention). Facts link back to real pages. */
 export async function GET() {
   const supabase = await createClient();
-  const { data: vendors } = await supabase.from("vendors").select("slug, name, tagline, locality").eq("status", "active").order("name");
+  const { data: vendors } = await supabase.from("vendors").select("slug, name, tagline, locality").eq("status", "active").eq("is_demo", isDemoSite()).order("name");
   const lines = [
     `# ${BRAND.name}`,
     "",
